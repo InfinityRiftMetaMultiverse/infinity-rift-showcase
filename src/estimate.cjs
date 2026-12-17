@@ -37,7 +37,7 @@
       throw Error("Review costs and the minimum margin.");
     const n =
       size || Math.max(1.5, Math.min(5, Math.ceil((area / 600) * 2) / 2));
-    const review = !size || area / n < 320 || area / n > 960;
+    const review = !size || area / n < 400 || area / n > 900;
     const prices = tiers.map((tier, i) => {
       const cost =
         book.equipment * [1, 1.26, 1.65][i] +

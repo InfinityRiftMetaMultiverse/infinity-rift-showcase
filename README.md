@@ -35,6 +35,20 @@ curl -fL https://portfolio.infinityrift.com/dubai.json -o public/dubai.json
 
 The local GrantForge view uses a labelled education snapshot when the live function is absent. The public website connects to Grants.gov. Labor Hand links to its narrated walkthrough on the portfolio. The browser game and separate uncompiled Unreal Engine source are distinct builds.
 
+### Python workflow tests
+
+The separate Temporal example uses simulated activities. Install its pinned test dependencies in a virtual environment. The first test run downloads the Temporal time-skipping test server.
+
+```sh
+cd automations
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+The browser tests use the JavaScript price book in [estimate.cjs](src/estimate.cjs). All prices and margin assumptions are illustrative. The [rotatable equipment model](src/air.js) is original procedural geometry.
+
 ## Engineering notes
 
 - [Architecture and module boundaries](docs/architecture.md)

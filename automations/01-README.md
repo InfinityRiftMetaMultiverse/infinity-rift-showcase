@@ -22,4 +22,4 @@
  "consent_text":"I agree to be contacted by SMS/email about my home search."}
 ```
 
-Built by Ethan Paulson · [infinityrift.ai](https://infinityrift.ai) · [LinkedIn](https://www.linkedin.com/in/ethan-paulson-mba/)
+Built by Ethan Paulson · [infinityrift.com](https://infinityrift.com) · [LinkedIn](https://www.linkedin.com/in/ethan-paulson-mba/)

@@ -1,14 +1,6 @@
-"""Approval-gated AI agent runner on Temporal.
+"""Temporal approval demonstration with local stub activities.
 
-A long-running workflow that lets an LLM agent plan and execute tool steps, but
-pauses on any step whose risk class requires a human, waits for an approval
-signal (with expiry), executes exactly once (idempotency keys), and writes an
-audit record for every transition. Mirrors an L0–L5 autonomy matrix.
-
-Run:  temporal server start-dev
-      python worker.py
-      python start.py "Draft and send the weekly dealer digest"
-Test: pytest -q
+Run python -m pytest -q in this directory after installing requirements.txt.
 """
 from __future__ import annotations
 
@@ -22,7 +14,7 @@ from temporalio import workflow, activity
 from temporalio.common import RetryPolicy
 
 # --- Authority matrix -------------------------------------------------------
-# L3 and below execute automatically; L4+ require a signed approval.
+# L3 and below execute automatically; L4+ require a step-specific approval.
 AUTONOMY = {
     "search": 3, "read_crm": 3, "draft_text": 3, "write_file": 3,
     "send_email": 4, "update_crm": 4, "post_public": 5, "spend_money": 5,
@@ -94,7 +86,11 @@ class AgentRunWorkflow:
 
     @workflow.signal
     def approve(self, approval: Approval) -> None:
-        self._approvals[approval.step_hash] = approval
+        if approval.decision not in {"approve","deny"} or not approval.approver.strip():
+            return
+        if any(s.status == "WAITING_APPROVAL" and step_hash(s) == approval.step_hash
+               for s in self.state.steps):
+            self._approvals.setdefault(approval.step_hash, approval)
 
     @workflow.signal
     def pause(self) -> None:
@@ -150,13 +146,14 @@ class AgentRunWorkflow:
                 except TimeoutError:
                     step.status = "EXPIRED"; await self._audit("APPROVAL_EXPIRED", step)
                     break
-                a = self._approvals[h]
+                a = self._approvals.pop(h)
                 step.approver = a.approver
                 if a.decision != "approve":
                     step.status = "DENIED"; await self._audit("DENIED", step, approver=a.approver)
                     break
                 step.status = "APPROVED"; await self._audit("APPROVED", step, approver=a.approver)
 
+            await workflow.wait_condition(lambda: not self.state.paused)
             step.result = await workflow.execute_activity(
                 execute_tool, args=[step.tool, step.args, step.idempotency_key],
                 start_to_close_timeout=timedelta(minutes=5),

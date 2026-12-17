@@ -27,6 +27,9 @@ for (const area of [-2, 0, NaN, 25000])
   assert.throws(() => model.calculate({ ...base, area }));
 assert.throws(() => model.calculate(base, { ...model.defaults, margin: 18 }));
 assert.equal(model.calculate({ ...base, size: 0 }).review, true);
+assert.equal(model.calculate({ ...base, size: 5 }).review, true);
+assert.equal(model.calculate({ ...base, size: 1.5 }).review, true);
+assert.equal(model.calculate({ ...base, size: 3 }).review, false);
 const snapshot = JSON.parse(
   fs.readFileSync("public/grants/snapshot.json", "utf8"),
 );

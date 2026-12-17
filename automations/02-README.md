@@ -13,4 +13,4 @@
 
 **Env:** `TWILIO_ACCOUNT_SID`, `BUSINESS_NAME`, `CAL_API_BASE` (e.g. `https://api.cal.com/v2`), `CAL_EVENT_TYPE_ID`, `GHL_LOCATION_ID`. Point Twilio's number status callback at `/webhook/twilio/call-status` and the messaging webhook at `/webhook/twilio/inbound-sms`.
 
-Built by Ethan Paulson · [infinityrift.ai](https://infinityrift.ai) · [LinkedIn](https://www.linkedin.com/in/ethan-paulson-mba/)
+Built by Ethan Paulson · [infinityrift.com](https://infinityrift.com) · [LinkedIn](https://www.linkedin.com/in/ethan-paulson-mba/)

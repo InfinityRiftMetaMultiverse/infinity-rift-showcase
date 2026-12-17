@@ -1,16 +1,22 @@
-# Approval-Gated AI Agent Runner (Temporal + Python + Claude)
+# Approval-gated workflow with Temporal
 
-**What it does:** runs an LLM-planned sequence of tool calls as a durable Temporal workflow. Low-risk steps (read, search, draft) execute automatically; anything that touches the outside world (send email, update CRM, post publicly, spend money) parks in `WAITING_APPROVAL` until a human sends an `approve` signal bound to the exact step hash. Approvals expire after 24 h, denials stop the run, every transition is written to an append-only audit sink, and each tool execution carries an idempotency key so a retry can never double-send.
+A deterministic three-step plan reads a fixture, drafts a digest and waits for approval before a simulated email step. The test suite covers approval, denial, timeout and pause. No email, CRM update or payment leaves this example.
 
-**Why Temporal:** workflow state (plan, approvals, audit) survives worker crashes and redeploys; `wait_condition` with a timeout gives free durable timers; signals and queries give an operator UI something real to call. The model never executes side effects — activities do, with retry policies and non-retryable error classes.
+## Run
 
-**Autonomy matrix** (`AUTONOMY` in `workflows.py`): L3 and below auto-execute, L4+ need a human. Change one dict to retune.
+Use Python 3.11 or later. Download the [automation directory](https://github.com/InfinityRiftMetaMultiverse/infinity-rift-showcase/tree/main/automations) and start in that directory.
 
-**Files:** `workflows.py` (workflow, activities, matrix) · `test_workflows.py` (3 tests on Temporal's time-skipping test server: approve path, deny path, expiry path) · `worker.py` / `start.py` (stubs to run against `temporal server start-dev`).
-
-```bash
-pip install temporalio pytest pytest-asyncio
-pytest -q
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
 ```
 
-Built by Ethan Paulson · [infinityrift.ai](https://infinityrift.ai) · [LinkedIn](https://www.linkedin.com/in/ethan-paulson-mba/)
+The first run fetches Temporal’s time-skipping test server. Use a local development machine. No cloud account, API keys or persistent worker is required.
+
+## Trust boundary
+
+A signal names the reviewer and binds a decision to a step hash. Production adapters must authenticate that reviewer, verify authorization, deduplicate activity retries using the supplied key and persist audit events separately. The example uses a fixed plan and stubbed actions, with a 24-hour approval window.
+
+Built by Ethan Paulson · [Infinity Rift](https://infinityrift.com/)

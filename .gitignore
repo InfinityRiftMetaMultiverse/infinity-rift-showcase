@@ -6,3 +6,5 @@ public/dubai.json
 .env*
 __pycache__/
 .DS_Store
+.venv/
+.pytest_cache/

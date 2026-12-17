@@ -62,3 +62,26 @@ async def test_approval_expires_without_human():
                                                  id=f"run-{uuid.uuid4()}", task_queue="agent")
             result = await handle.result()  # time-skipping jumps past the 24h TTL
             assert result["steps"][2]["status"] == "EXPIRED"
+
+@pytest.mark.asyncio
+async def test_pause_blocks_action_after_approval():
+    async with await WorkflowEnvironment.start_time_skipping() as env:
+        async with Worker(env.client, task_queue="agent", workflows=[AgentRunWorkflow],
+                          activities=[plan_steps, execute_tool, write_audit]):
+            h = await env.client.start_workflow(AgentRunWorkflow.run, "weekly digest",
+                                                id=f"run-{uuid.uuid4()}", task_queue="agent")
+            async def await_step(state):
+                for _ in range(100):
+                    steps = (await h.query(AgentRunWorkflow.status))["steps"]
+                    if steps and steps[-1]["status"] == state:
+                        return steps[-1]
+                    await asyncio.sleep(0.02)
+                raise AssertionError(state)
+            item = await await_step("WAITING_APPROVAL")
+            await h.signal(AgentRunWorkflow.pause)
+            digest = step_hash(Step(tool=item["tool"], args=item["args"]))
+            await h.signal(AgentRunWorkflow.approve, Approval(digest,"reviewer","approve"))
+            await await_step("APPROVED")
+            assert (await h.query(AgentRunWorkflow.status))["paused"]
+            await h.signal(AgentRunWorkflow.resume)
+            assert (await h.result())["steps"][-1]["status"] == "DONE"
