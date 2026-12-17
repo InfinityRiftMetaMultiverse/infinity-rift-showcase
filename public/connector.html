@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Connector Studio · Infinity Rift</title
+  ><link rel="stylesheet" href="/site.css" />
+  <style>
+    body {
+      background: #0a0d11;
+    }
+    .wrap {
+      max-width: 1360px;
+      padding-top: 20px;
+    }
+    .brand {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    header {
+      align-items: center;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+      gap: 24px;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 64px);
+      letter-spacing: -0.06em;
+      margin: 22px 0;
+    }
+    section {
+      background: radial-gradient(ellipse at 45% 42%, #334254, #111720 72%);
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    canvas {
+      width: 100%;
+      height: clamp(330px, 52vh, 630px);
+      display: block;
+      cursor: grab;
+      flex: auto;
+    }
+    aside {
+      background: #151a21;
+      border-radius: 24px;
+      padding: 24px;
+    }
+    small {
+      color: #bcc6d4;
+    }
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      border-radius: 40px;
+      background: #ffffff0c;
+      border: 1px solid #ffffff24;
+      padding: 9px 15px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: white;
+      color: black;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 14px;
+      justify-content: center;
+    }
+    textarea,
+    input {
+      border: 1px solid #ffffff24;
+      border-radius: 12px;
+      background: #0c1016;
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+    label {
+      font-size: 14px;
+      color: #ccd3dc;
+    }
+    #fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      margin: 16px 0;
+    }
+    #fields input {
+      font: 500 19px system-ui;
+    }
+    .status {
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: #5eead411;
+      color: #88e4cb;
+      font-size: 15px;
+      margin: 16px 0;
+    }
+    .bad {
+      color: #ffbb97;
+      background: #ff734317;
+    }
+    #dim {
+      font: 13px monospace;
+      letter-spacing: 0.05em;
+      text-align: center;
+      padding: 20px 8px 0;
+      color: #d5e5f7;
+    }
+    .buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    p {
+      color: #a9b3c3;
+      max-width: 85ch;
+    }
+    details {
+      margin: 28px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #error {
+      color: #ffc08b;
+      font-size: 14px;
+    }
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      canvas {
+        height: 38svh;
+        min-height: 240px;
+      }
+      button {
+        padding: 9px 12px;
+      }
+      section nav {
+        padding: 10px 4px;
+      }
+      .wrap {
+        padding: 14px;
+      }
+      aside {
+        padding: 16px;
+      }
+    }
+    #drawing {
+      position: absolute;
+      inset: 44px 12px 84px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    #drawing[hidden],
+    #undo[hidden] {
+      display: none;
+    }
+    #drawing svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #undo {
+      color: #ffdc9c;
+      margin-top: 10px;
+    }
+    #error {
+      margin-top: 8px;
+    }
+    .buttons button,
+    #fields input,
+    section button {
+      min-height: 44px;
+    }
+    #brief {
+      min-height: 94px;
+    }
+    #fields input {
+      color: #f4f8fc;
+    }
+    section nav {
+      position: relative;
+      z-index: 1;
+    }
+    #dim {
+      font-variant-numeric: tabular-nums;
+    }
+    section {
+      overflow: hidden;
+    }
+    #drawing {
+      bottom: 116px;
+    }
+    @media (min-width: 1150px) {
+      #drawing {
+        bottom: 76px;
+      }
+    }
+    @media (max-width: 560px) {
+      section button {
+        font-size: 12px;
+        padding: 9px;
+      }
+      #dim {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><span>∞</span> Infinity Rift</a
+      ><small>Parametric design</small>
+    </header>
+    <h1>Connector Studio</h1>
+    <main>
+      <section>
+        <div id="dim"></div>
+        <div id="drawing" hidden></div>
+        <canvas id="part" aria-label="Rotatable pin header model"></canvas>
+        <nav>
+          <button id="home">Perspective</button><button id="top">Top</button
+          ><button id="plan">Drawing</button
+          ><button id="split" aria-pressed="false">Explode</button
+          ><button id="conflict">Test conflict</button>
+        </nav>
+      </section>
+      <aside>
+        <label for="brief">Describe the header</label
+        ><textarea id="brief" rows="2" spellcheck="false">
+12 pins in 2 rows, 2.54 mm pitch, 0.64 mm square pins</textarea
+        >
+        <div class="buttons">
+          <button class="btn" id="build">Generate model</button
+          ><button id="reset">Reset</button>
+        </div>
+        <div role="alert" id="error"></div>
+        <button id="undo" hidden>Restore my design</button>
+        <div id="fields"></div>
+        <div class="status" id="status" role="status"></div>
+        <div class="buttons">
+          <button id="json">Parameters ↓</button
+          ><button id="cad">OpenSCAD ↓</button
+          ><button id="svg">Drawing ↓</button>
+        </div>
+      </aside>
+    </main>
+    <p>
+      Drag to orbit. Scroll or pinch to zoom. Try “8 pins in 1 row, 2 mm pitch,
+      0.5 mm square pins” or edit the dimensions directly.
+    </p>
+    <details open>
+      <summary>What the model checks</summary>
+      <p>
+        Enter a pin count and rows, or use rows × columns, such as “2x6 header
+        with 2.54 mm pitch and 0.64 mm square pins”. A local parser extracts
+        dimensions from these two formats. It uses no live AI service. The
+        housing is 3 mm thick with 0.05 mm clearance per side around each pin.
+        This example requires a 0.4 mm web between holes and equal pin counts
+        per row. A failed check blocks export.
+      </p>
+      <p>
+        Design study only. Electrical performance, tolerances, mating parts and
+        manufacturability require engineering review. The OpenSCAD export
+        includes the housing, through holes and contacts. The interactive view
+        adds rounded edges and highlights.
+      </p>
+      <a href="/code/check_header.py" download
+        >Download the Python parameter checker ↓</a
+      >
+    </details>
+  </div>
+  <script type="module" src="/connector.js"></script>
+</html>

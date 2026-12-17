@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CoolFlow Suite · HVAC dispatch desk</title>
+    <link rel="icon" href="/imark.png" />
+    <link href="desk.css" rel="stylesheet" />
+    <script defer src="desk.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <img
+          src="https://portfolio.infinityrift.com/coolflow/cool.png"
+          alt="CoolFlow Suite"
+        />
+        <nav>
+          <a href="/#coolflow">← Portfolio</a
+          ><a href="https://infinityrift.com/coolquote/">CoolQuote ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div>
+          <small>DISPATCH &nbsp; / &nbsp; SAMPLE SHIFT</small>
+          <h1>Service desk</h1>
+          <p>Take a new inquiry from the first reply to a confirmed visit.</p>
+        </div>
+        <button id="reset">↻ &nbsp; Reset shift</button>
+      </div>
+      <div id="stats" aria-live="polite"></div>
+      <div class="desk">
+        <section id="inbox">
+          <h2>Inquiries</h2>
+          <div id="jobs"></div>
+        </section>
+        <section class="workspace">
+          <div id="job"></div>
+          <div id="activity" aria-live="polite"></div>
+          <div id="controls"></div>
+        </section>
+        <aside>
+          <h2>Dispatch board</h2>
+          <div id="board"></div>
+          <div class="route">
+            <strong>How it works</strong>
+            <p>
+              The intake assistant handles intake and routes each request.
+              Dispatch confirms the technician and time.
+            </p>
+          </div>
+        </aside>
+      </div>
+      <section class="bee" id="case">
+        <small>CLIENT RESULTS &nbsp; / &nbsp; JULY – SEPTEMBER 2025</small>
+        <h2>Bee Cool Texas</h2>
+        <p>
+          Our case study recorded 231 calls with a 100% answer rate across the
+          three months. The share classified as positive rose from 67% in July
+          to 97% in August and 100% in September.
+        </p>
+        <div class="months">
+          <div><b>112</b> July calls</div>
+          <div><b>78</b> August calls</div>
+          <div><b>41</b> September calls</div>
+        </div>
+        <p>
+          Seven workflows supported the team, including automated booking,
+          missed-call replies, reminders and contact transfers to Housecall Pro.
+          The jobs above are fictional examples of the workflow.
+        </p>
+        <a href="https://beecooltexas.com/">Visit Bee Cool Texas ↗</a>
+      </section>
+      <footer>
+        <span
+          >Interactive simulation with sample jobs. No messages are sent or
+          appointments booked.</span
+        ><a href="https://calendly.com/ethan-infinity-rift/30min"
+          >Book a real consultation ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

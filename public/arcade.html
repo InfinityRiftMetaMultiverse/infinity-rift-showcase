@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Rift Run Classic · Infinity Rift</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% 30%, #152042, #060814 75%);
+      color: #edf7ff;
+      font: 16px/1.5 system-ui;
+      min-height: 100svh;
+    }
+    main {
+      width: min(94%, 1080px);
+      margin: auto;
+    }
+    nav,
+    header,
+    footer,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 22px 0;
+    }
+    a {
+      color: #81f5eb;
+      text-decoration: none;
+    }
+    small {
+      font-size: 13px;
+      color: #acb9d1;
+    }
+    h1 {
+      font-size: clamp(38px, 6vw, 74px);
+      font-style: italic;
+      letter-spacing: -0.065em;
+      line-height: 1;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    h1 span {
+      color: #60f5dc;
+    }
+    button {
+      font: 600 15px system-ui;
+      padding: 12px 20px;
+      border-radius: 26px;
+      border: 1px solid #465175;
+      background: #1c2341;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: white;
+    }
+    #go {
+      background: #80ffe5;
+      color: #0b2431;
+    }
+    #arena {
+      position: relative;
+      margin: 20px auto;
+      width: min(100%, 98vh);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 65px #0006;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #msg {
+      text-align: center;
+      color: #ffc977;
+      font-weight: 600;
+      margin: 10px 0;
+      min-height: 25px;
+    }
+    .bar {
+      font: 600 clamp(13px, 2vw, 19px) monospace;
+      background: #0e142a;
+      padding: 14px 20px;
+    }
+    p {
+      color: #bac9de;
+    }
+    footer {
+      border-top: 1px solid #334057;
+      padding: 22px 0;
+      font-size: 14px;
+    }
+    #time {
+      color: #ffcf88;
+    }
+    #brake {
+      touch-action: none;
+      user-select: none;
+    }
+    @media (max-width: 620px) {
+      header {
+        display: block;
+      }
+      header div {
+        margin-top: 14px;
+      }
+      button {
+        padding: 11px 15px;
+      }
+      #arena {
+        margin: 12px auto;
+      }
+      .bar {
+        padding: 10px;
+      }
+      p {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="/">← Infinity Rift</a
+      ><small><a href="/rift.html">3D flight ↗</a></small>
+    </nav>
+    <header>
+      <h1>Rift <span>Run</span></h1>
+      <div>
+        <button id="go">Start run</button> <button id="brake">Brake</button>
+        <button id="reset">Restart</button>
+      </div>
+    </header>
+    <div id="arena">
+      <div class="bar">
+        <span id="score">0 / 8</span><span id="time">40.0 s</span
+        ><span id="best">BEST 0</span>
+      </div>
+      <canvas
+        id="field"
+        width="1440"
+        height="936"
+        tabindex="0"
+        aria-label="Steer the teal orb to the gold beacon with arrow keys or drag"
+      ></canvas>
+    </div>
+    <div id="msg" role="status">Collect 8 gold beacons in 40 seconds.</div>
+    <p>
+      Drag toward a beacon, or steer with WASD or the arrow keys. Hold Space to
+      brake. P pauses and R restarts. Your first move starts the clock.
+    </p>
+    <footer>
+      <small
+        >Playable browser edition · Separate Unreal Engine 5 C++ project,
+        uncompiled</small
+      ><a href="/RiftRun.zip" download>Download UE5 source ↓</a>
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      c = $("field"),
+      g = c.getContext("2d"),
+      tau = Math.PI * 2,
+      course = [
+        [-690, -400],
+        [590, -510],
+        [890, 360],
+        [-650, 520],
+        [30, -120],
+        [900, -490],
+        [290, 380],
+        [-810, -180],
+      ];
+    let x,
+      y,
+      vx,
+      vy,
+      left,
+      index,
+      mode,
+      last = performance.now(),
+      target,
+      keys = new Set(),
+      trail = [],
+      sparks = [],
+      best = 0,
+      braking = false;
+    try {
+      best = Number(localStorage.riftBest) || 0;
+    } catch {}
+    function status(s, message) {
+      mode = s;
+      $("msg").textContent = message;
+      $("go").textContent = {
+        ready: "Start run",
+        play: "Pause",
+        paused: "Resume",
+        over: "Play again",
+      }[s];
+    }
+    function reset() {
+      $("score").textContent = "0 / 8";
+      $("time").textContent = "40.0 s";
+      x = y = vx = vy = index = 0;
+      left = 40;
+      trail = [];
+      sparks = [];
+      target = null;
+      keys.clear();
+      braking = false;
+      status("ready", "Collect 8 gold beacons in 40 seconds.");
+    }
+    function start() {
+      if (mode === "over") reset();
+      status("play", "Follow the gold signal.");
+    }
+    function pause() {
+      target = null;
+      keys.clear();
+      braking = false;
+      status("paused", "Paused · Resume when ready.");
+    }
+    $("go").onclick = () => (mode === "play" ? pause() : start());
+    $("reset").onclick = reset;
+    window.onblur = () => {
+      if (mode === "play") pause();
+    };
+    window.onkeydown = (e) => {
+      let k = e.key.toLowerCase();
+      if (k === "r") return reset();
+      if (k === "p" && !e.repeat) return $("go").click();
+      if (
+        ![
+          "arrowup",
+          "arrowdown",
+          "arrowleft",
+          "arrowright",
+          "w",
+          "a",
+          "s",
+          "d",
+          " ",
+        ].includes(k)
+      )
+        return;
+      if (k === " " && e.target.tagName === "BUTTON" && mode !== "play") return;
+      e.preventDefault();
+      if (mode === "ready") start();
+      keys.add(k);
+      target = null;
+    };
+    window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
+    function point(e) {
+      let r = c.getBoundingClientRect();
+      target = [
+        ((e.clientX - r.left) / r.width) * 2400 - 1200,
+        ((e.clientY - r.top) / r.height) * 1560 - 780,
+      ];
+    }
+    c.onpointerdown = (e) => {
+      if (mode === "ready") start();
+      if (mode !== "play") return;
+      c.setPointerCapture(e.pointerId);
+      point(e);
+    };
+    c.onpointermove = (e) => {
+      if (c.hasPointerCapture(e.pointerId)) point(e);
+    };
+    c.onlostpointercapture = () => (target = null);
+    $("brake").onpointerdown = (e) => {
+      e.target.setPointerCapture(e.pointerId);
+      braking = true;
+    };
+    $("brake").onlostpointercapture = () => (braking = false);
+    const down = (a, b) => Number(keys.has(a) || keys.has(b)),
+      limit = (v, m) => Math.max(-m, Math.min(m, v));
+    function step(dt) {
+      left = Math.max(0, left - dt);
+      if (!left)
+        return status("over", "Time’s up · " + index + " of 8 collected.");
+      let dx = down("arrowright", "d") - down("arrowleft", "a"),
+        dy = down("arrowdown", "s") - down("arrowup", "w");
+      if (target) {
+        dx = ((target[0] - x) * 4 - vx) * 0.004;
+        dy = ((target[1] - y) * 4 - vy) * 0.004;
+      }
+      const k = 2200 / Math.max(1, Math.hypot(dx, dy)),
+        drag = Math.exp(-dt * (keys.has(" ") || braking ? 12 : 2.4));
+      vx = (vx + dx * k * dt) * drag;
+      vy = (vy + dy * k * dt) * drag;
+      x += vx * dt;
+      y += vy * dt;
+      if (Math.abs(x) > 1090) {
+        x = limit(x, 1090);
+        vx *= -0.58;
+      }
+      if (Math.abs(y) > 690) {
+        y = limit(y, 690);
+        vy *= -0.58;
+      }
+      const [a, b] = course[index];
+      if (Math.hypot(x - a, y - b) < 100) {
+        for (let i = 0; i < 36; i++)
+          sparks.push([
+            a,
+            b,
+            Math.cos(i * 2.4) * Math.random() * 9,
+            Math.sin(i * 2.4) * Math.random() * 9,
+            1,
+          ]);
+        best = Math.max(best, ++index);
+        try {
+          localStorage.riftBest = best;
+        } catch {}
+        if (index === 8)
+          status(
+            "over",
+            "Circuit complete · " + (40 - left).toFixed(1) + " seconds.",
+          );
+        else
+          $("msg").textContent =
+            "Beacon " + index + " secured · " + (8 - index) + " to go.";
+      }
+    }
+    const bg = document.createElement("canvas");
+    bg.width = c.width;
+    bg.height = c.height;
+    const h = bg.getContext("2d");
+    let sky = h.createLinearGradient(0, 0, 1440, 936);
+    sky.addColorStop(0, "#17355b");
+    sky.addColorStop(0.55, "#10152e");
+    sky.addColorStop(1, "#352253");
+    h.fillStyle = sky;
+    h.fillRect(0, 0, 1440, 936);
+    for (let i = 0; i < 1400; i++) {
+      h.fillStyle = "rgba(196,223,255," + Math.random() * 0.48 + ")";
+      h.fillRect(Math.random() * 1440, Math.random() * 936, 2, 2);
+    }
+    h.strokeStyle = "#90adf01c";
+    for (let i = 0; i <= 1440; i += 72) {
+      h.beginPath();
+      h.moveTo(i, 0);
+      h.lineTo(i, 936);
+      h.moveTo(0, i);
+      h.lineTo(1440, i);
+      h.stroke();
+    }
+    h.lineWidth = 4;
+    h.shadowBlur = 18;
+    h.shadowColor = h.strokeStyle = "#599cf5";
+    h.beginPath();
+    h.roundRect(34, 25, 1372, 886, 36);
+    h.stroke();
+    function circle(a, b, r, color) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(a, b, r, 0, tau);
+      g.fill();
+    }
+    function draw(t) {
+      const elapsed = (t - last) / 1000;
+      last = t;
+      if (mode === "play") {
+        if (elapsed > 0.15) left = Math.max(0, left - elapsed + 0.15);
+        for (
+          let d = Math.min(0.15, elapsed);
+          d > 0 && mode === "play";
+          d -= 0.008
+        )
+          step(Math.min(d, 0.008));
+        trail.unshift([x, y]);
+        trail.length = Math.min(24, trail.length);
+      }
+      g.drawImage(bg, 0, 0);
+      g.save();
+      g.translate(720, 468);
+      g.scale(0.6, 0.6);
+      if (index < 8) {
+        let [a, b] = course[index];
+        g.save();
+        g.translate(a, b);
+        g.rotate(t * 0.001);
+        g.shadowBlur = 30;
+        g.shadowColor = "#ff9518";
+        g.strokeStyle = "#ffc359";
+        g.lineWidth = 7;
+        for (let i = 0; i < 3; i++) {
+          g.beginPath();
+          g.arc(
+            0,
+            0,
+            81 + Math.sin(t * 0.005) * 6,
+            (i * tau) / 3,
+            (i * tau) / 3 + 1.6,
+          );
+          g.stroke();
+        }
+        g.fillStyle = "#ffce66";
+        g.fillRect(-31, -31, 62, 62);
+        circle(0, 0, 16, "#fff8d8");
+        g.restore();
+      }
+      if (mode !== "paused")
+        sparks = sparks.filter((s) => {
+          s[0] += s[2];
+          s[1] += s[3];
+          s[4] -= 0.024;
+          return s[4] > 0;
+        });
+      sparks.forEach((s) => circle(s[0], s[1], s[4] * 7, "#ffda94"));
+      trail.forEach(([a, b], i) => circle(a, b, 37 - i * 1.5, "#2dfbdd25"));
+      g.shadowColor = "#21f9ed";
+      g.shadowBlur = 40;
+      let orb = g.createRadialGradient(x - 16, y - 19, 2, x, y, 50);
+      orb.addColorStop(0, "white");
+      orb.addColorStop(0.4, "#83fff0");
+      orb.addColorStop(0.84, "#0fbfae");
+      orb.addColorStop(1, "#03536b");
+      circle(x, y, 48, orb);
+      g.restore();
+      $("score").textContent = index + " / 8";
+      $("time").textContent = left.toFixed(1) + " s";
+      $("best").textContent = "BEST " + best;
+      requestAnimationFrame(draw);
+    }
+    reset();
+    requestAnimationFrame(draw);
+  </script>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+public/*.js
+public/shared/
+public/courier/main.js
+public/dubai.json
+.env*
+__pycache__/
+.DS_Store

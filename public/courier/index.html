@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Skyline Courier · Infinity Rift</title>
+    <meta
+      name="claude:search"
+      content="Skyline Courier is a 3D hover-craft canyon runner game that plays in the browser. Steer a small courier craft through a procedurally generated canyon at golden hour, thread glowing gates, collect energy cells and avoid rock pylons. Chain gates to raise your multiplier and spend the boost meter for a burst of speed."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="A fast 3D hover-craft run through a procedurally generated canyon at golden hour. Built with three.js; plays in the browser."
+    />
+    <meta name="theme-color" content="#0c1418" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- three.js is the only dependency, loaded as ES modules from a pinned CDN build. -->
+  </head>
+  <body>
+    <div id="app">
+      <canvas
+        id="view"
+        tabindex="0"
+        aria-label="Skyline Courier game view"
+      ></canvas>
+
+      <!-- Heads-up display (shown during a run) -->
+      <div id="hud" hidden>
+        <div class="hud-top">
+          <div class="hud-block">
+            <span class="label">Distance</span>
+            <span class="value value-lg"
+              ><span id="hud-dist">0</span><small>m</small></span
+            >
+            <span class="label">Score</span>
+            <span class="value" id="hud-score">0</span>
+          </div>
+
+          <div class="hud-combo" id="hud-combo" aria-label="Combo multiplier">
+            <span class="mult"
+              ><small>&times;</small><span id="hud-mult">1</span></span
+            >
+            <span class="chain" id="hud-chain"><i></i><i></i><i></i></span>
+            <span class="label">Gate chain</span>
+          </div>
+
+          <div class="hud-block hud-right">
+            <div class="hud-buttons">
+              <span class="tag" id="hud-auto" hidden>Autopilot demo</span>
+              <button
+                class="icon-btn"
+                id="btn-mute"
+                type="button"
+                aria-label="Mute sound"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+                  <path
+                    class="wave"
+                    d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"
+                  />
+                  <path class="cross" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+                </svg>
+              </button>
+              <button
+                class="icon-btn"
+                id="btn-pause"
+                type="button"
+                aria-label="Pause"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="fill" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" />
+                </svg>
+              </button>
+            </div>
+            <span class="label">Shield</span>
+            <span class="pips" id="hud-pips" aria-label="Shield"
+              ><i></i><i></i><i></i
+            ></span>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="hud-speed">
+            <span class="value value-lg" id="hud-speed">0</span>
+            <span class="label">km/h</span>
+          </div>
+          <div class="hud-boost" id="hud-boost">
+            <div class="meter"><i id="hud-boost-fill"></i><b></b><b></b></div>
+            <span class="label"
+              ><span class="kbd-hint">Space</span
+              ><span class="touch-hint">Tap</span> &middot; Boost</span
+            >
+          </div>
+          <div class="hud-spacer"></div>
+        </div>
+      </div>
+
+      <!-- Short messages: near miss, multiplier up, shield hit -->
+      <div id="callouts" aria-live="polite">
+        <div class="callout"></div>
+        <div class="callout"></div>
+        <div class="callout"></div>
+      </div>
+
+      <!-- Touch controls -->
+      <div id="stick"><i></i></div>
+      <button id="btn-boost" type="button" aria-label="Boost">Boost</button>
+
+      <!-- Title screen (the game plays itself behind it) -->
+      <section id="title" class="screen">
+        <div class="panel">
+          <p class="eyebrow">Route 07 &middot; Golden hour dispatch</p>
+          <h1>Skyline <span>Courier</span></h1>
+          <p class="pitch">
+            Thread the gates, hug the canyon and get the parcel through before
+            the light goes.
+          </p>
+
+          <ul class="controls controls-keys">
+            <li>
+              <span class="keys"
+                ><kbd>A</kbd><kbd>D</kbd><em>or</em><kbd>&larr;</kbd
+                ><kbd>&rarr;</kbd></span
+              >Steer
+            </li>
+            <li>
+              <span class="keys"
+                ><kbd>W</kbd><kbd>S</kbd><em>or</em><kbd>&uarr;</kbd
+                ><kbd>&darr;</kbd></span
+              >Climb and dive
+            </li>
+            <li>
+              <span class="keys"><kbd class="wide">Space</kbd></span
+              >Boost
+            </li>
+            <li>
+              <span class="keys"><kbd class="wide">Esc</kbd></span
+              >Pause
+            </li>
+          </ul>
+          <ul class="controls controls-touch">
+            <li>
+              <span class="keys"><kbd class="wide">Drag</kbd></span
+              >Steer, climb and dive
+            </li>
+            <li>
+              <span class="keys"><kbd class="wide">Boost</kbd></span
+              >Tap the button to burn a charge
+            </li>
+          </ul>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-start" type="button">
+              Start run
+            </button>
+            <div class="meta">
+              <span class="best">Best <b id="title-best">0</b></span>
+              <button
+                class="btn-text"
+                id="btn-sound"
+                type="button"
+                aria-pressed="true"
+              >
+                Sound on
+              </button>
+            </div>
+          </div>
+          <p class="rules">
+            Gates in a row raise your multiplier and fill the boost meter. Three
+            hits end the run.
+          </p>
+          <p class="footer">
+            <a href="/" style="color: inherit; padding-block: 12px"
+              >← Infinity Rift</a
+            >
+            &nbsp; · &nbsp;
+            <a href="/rift.html" style="color: inherit; padding-block: 12px"
+              >Rift Run ↗</a
+            >
+          </p>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section id="pause" class="screen screen-center" hidden>
+        <div class="card">
+          <p class="eyebrow">Holding pattern</p>
+          <h2>Paused</h2>
+          <div class="stack">
+            <button class="btn btn-primary" id="btn-resume" type="button">
+              Resume
+            </button>
+            <button class="btn" id="btn-restart" type="button">
+              Restart run
+            </button>
+            <button class="btn" id="btn-quit" type="button">
+              Back to title
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game over -->
+      <section id="over" class="screen screen-center" hidden>
+        <div class="card">
+          <p class="eyebrow" id="over-eyebrow">Delivery log</p>
+          <h2 id="over-title">Shields down</h2>
+          <dl class="stats">
+            <div>
+              <dt>Score</dt>
+              <dd id="over-score">0</dd>
+            </div>
+            <div>
+              <dt>Distance</dt>
+              <dd id="over-dist">0 m</dd>
+            </div>
+            <div>
+              <dt>Gates</dt>
+              <dd id="over-gates">0</dd>
+            </div>
+            <div>
+              <dt>Best chain</dt>
+              <dd id="over-chain">0</dd>
+            </div>
+            <div>
+              <dt>Near misses</dt>
+              <dd id="over-near">0</dd>
+            </div>
+            <div>
+              <dt>Top speed</dt>
+              <dd id="over-speed">0</dd>
+            </div>
+          </dl>
+          <p class="best-line">Session best <b id="over-best">0</b></p>
+          <div class="stack row">
+            <button class="btn btn-primary" id="btn-again" type="button">
+              Run again
+            </button>
+            <button class="btn" id="btn-title" type="button">Title</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="wipe"></div>
+
+      <!-- Shown only if WebGL or the engine fails to load -->
+      <div id="fallback" hidden>
+        <div class="card">
+          <h2>Could not start</h2>
+          <p id="fallback-text">
+            Skyline Courier needs WebGL 2 and a network connection to load its
+            3D engine. Please reload, or try a recent desktop or mobile browser.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // If the engine never comes up (blocked CDN, no WebGL), say so instead of showing a blank page.
+      setTimeout(function () {
+        if (!window.__game) {
+          document.getElementById("fallback").hidden = false;
+          document.getElementById("title").hidden = true;
+        }
+      }, 9000);
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

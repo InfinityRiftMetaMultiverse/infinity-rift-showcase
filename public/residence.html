@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Downtown Dubai · Infinity Rift</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #10151d;
+      color: #f8f6ed;
+      margin: 0;
+      font: 15px/1.5 system-ui;
+    }
+    main {
+      max-width: 1550px;
+      margin: auto;
+      padding: 0 3%;
+    }
+    nav,
+    header,
+    footer,
+    #times,
+    #options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 16px 0;
+    }
+    header {
+      margin: 8px 0 18px;
+    }
+    h1 {
+      font: normal clamp(35px, 5vw, 70px) / 1.08 Georgia;
+      letter-spacing: -0.055em;
+      margin: 0;
+    }
+    a {
+      color: #f5ddad;
+      text-decoration: none;
+    }
+    small {
+      color: #b9c1cd;
+    }
+    button {
+      cursor: pointer;
+      background: #202936;
+      border: 1px solid #414856;
+      color: white;
+      border-radius: 26px;
+      padding: 10px 16px;
+      font: 500 14px system-ui;
+    }
+    button[aria-pressed="true"],
+    button:hover,
+    #source {
+      background: #f6dfb3;
+      color: #211d17;
+    }
+    #stage {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(#253145, #855544);
+    }
+    canvas {
+      width: 100%;
+      height: clamp(440px, 64svh, 910px);
+      display: block;
+      cursor: grab;
+    }
+    #loading {
+      position: absolute;
+      top: 40%;
+      left: 15%;
+    }
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: #10151ddd;
+      white-space: nowrap;
+      box-shadow: 0 5px 30px #0003;
+      font-size: 12px;
+      padding: 7px 12px;
+    }
+    .pin:after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      height: 22px;
+      width: 1px;
+      top: 100%;
+      background: #fff;
+    }
+    article {
+      position: absolute;
+      left: 20px;
+      bottom: 20px;
+      background: #0e141ef2;
+      border: 1px solid #ffffff36;
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 22px;
+      min-width: 315px;
+    }
+    h2 {
+      margin: 4px 0;
+      font-size: 24px;
+      letter-spacing: -0.035em;
+    }
+    #price {
+      font-size: 19px;
+    }
+    #facts {
+      margin: 5px 0 18px;
+      color: #c3cfdf;
+    }
+    #source {
+      display: inline-block;
+      padding: 10px 17px;
+      border-radius: 22px;
+      font-weight: 600;
+    }
+    #options {
+      justify-content: start;
+      margin: 18px 0;
+    }
+    footer {
+      padding: 20px 0;
+      font-size: 12px;
+      color: #b4c1d4;
+    }
+    p {
+      max-width: 87ch;
+      color: #b4c1d4;
+      font-size: 14px;
+    }
+    @media (max-width: 740px) {
+      article {
+        position: static;
+        border-radius: 0;
+        min-width: 0;
+        padding: 14px;
+      }
+      canvas {
+        height: 46svh;
+        min-height: 330px;
+      }
+      button {
+        font-size: 12px;
+        padding: 9px 11px;
+      }
+      #times,
+      #options {
+        gap: 5px;
+      }
+      #options {
+        margin: 10px 0;
+      }
+      .pin {
+        pointer-events: none;
+      }
+      #facts {
+        margin-bottom: 10px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+    }
+    .routes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    #tour {
+      background: #f5dfb5;
+      color: #181e26;
+    }
+    @media (max-width: 650px) {
+      #tour {
+        margin-bottom: 8px;
+      }
+      .routes {
+        gap: 0;
+      }
+      #options {
+        margin-bottom: 6px;
+      }
+      #times button,
+      #options button {
+        min-height: 38px;
+      }
+    }
+    .homes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .homes article {
+      position: static;
+      min-width: 0;
+      inset: auto;
+      border-radius: 20px;
+      padding: 22px;
+      background: linear-gradient(125deg, #222c3b, #151c26);
+    }
+    .homes h3 {
+      font: normal clamp(24px, 2.35vw, 36px) / 1.1 Georgia;
+      letter-spacing: -0.04em;
+      margin: 10px 0;
+    }
+    .homes article div {
+      color: #c7cfdb;
+      font-size: 14px;
+    }
+    .homes article b {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 19px;
+    }
+    .metric {
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 20px;
+    }
+    .homes button,
+    .homes a,
+    .jump {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 9px 12px;
+    }
+    .homes button[hidden] {
+      display: none;
+    }
+    .homes article[data-active="true"] {
+      border-color: #d9b275;
+      background: linear-gradient(135deg, #383330, #171e29);
+    }
+    .comparehead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    #compare {
+      border-top: 1px solid #ffffff24;
+      padding: 20px 0 16px;
+      margin: 5px 0 10px;
+    }
+    #stage {
+      scroll-margin-top: 14px;
+    }
+    .routes button,
+    #times button {
+      min-height: 42px;
+    }
+    @media (max-width: 880px) {
+      .homes {
+        grid-template-columns: 1fr;
+      }
+      .homes article {
+        padding: 18px;
+      }
+      .homes h3 {
+        font-size: 26px;
+      }
+      .comparehead {
+        gap: 2px;
+      }
+      #options button {
+        font-size: 12px;
+        padding: 8px 10px;
+      }
+      .routes {
+        gap: 4px;
+      }
+      .jump {
+        font-size: 14px;
+      }
+      #tour {
+        margin-bottom: 8px;
+      }
+    }
+    @media (max-width: 500px) {
+      .routes {
+        align-items: start;
+      }
+      #options {
+        display: grid;
+        grid-template-columns: 1fr 1.24fr;
+        flex: 1;
+        margin: 0 0 6px;
+        gap: 4px;
+      }
+      #options button {
+        padding: 7px 5px;
+        min-height: 38px;
+      }
+      #options button:last-child {
+        grid-column: 1/3;
+      }
+      #tour {
+        min-height: 80px;
+      }
+      #stage canvas {
+        height: 43svh;
+        min-height: 290px;
+      }
+      #stage article {
+        padding: 14px 16px;
+      }
+      header {
+        margin-bottom: 12px;
+      }
+      .pin {
+        pointer-events: auto;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="/">← Infinity Rift</a
+      ><small>UAE &nbsp; / &nbsp; RENTAL ATLAS</small>
+    </nav>
+    <header>
+      <h1>Downtown Dubai</h1>
+      <div id="times">
+        <button>Day</button><button>Sunset</button><button>Night</button>
+      </div>
+    </header>
+    <div class="routes">
+      <div id="options"></div>
+      <button id="tour">Fly through</button>
+    </div>
+    <div id="stage">
+      <canvas id="city" aria-label="Downtown Dubai 3D map"></canvas>
+      <div id="loading">Loading the skyline · WebGL 2 required</div>
+      <article aria-live="polite">
+        <small>PROPERTY FINDER &nbsp; / &nbsp; ASKING RENT</small>
+        <h2 id="name"></h2>
+        <b id="price"></b>
+        <div id="facts"></div>
+        <a id="source" target="_blank" rel="noopener"
+          >View original listing ↗</a
+        >
+      </article>
+    </div>
+    <nav>
+      <small>Drag to orbit · Scroll or pinch to zoom</small>
+      <div>
+        <button id="labels">Hide pins</button>
+        <button id="reset">Reset view</button>
+        <a class="jump" href="#compare">Compare ↓</a>
+      </div>
+    </nav>
+    <section id="compare">
+      <div class="comparehead">
+        <h2>Compare the three homes</h2>
+        <small>Annual asking rents · Monthly equivalents rounded</small>
+      </div>
+      <div class="homes">
+        <article>
+          <small>Unfurnished</small>
+          <h3>Burj Khalifa</h3>
+          <div>2 beds · 3 baths · 1,778 ft²</div>
+          <b>AED 349,999 / year</b>
+          <div class="metric">
+            ≈ AED 29,167 / month<br />≈ AED 197 / ft² per year
+          </div>
+          <button hidden data-fly="0">Locate tower ↑</button>
+          <a
+            href="https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-downtown-dubai-burj-khalifa-187327945.html"
+            target="_blank"
+            rel="noopener"
+            >Listing ↗</a
+          >
+        </article>
+        <article>
+          <small>Furnished</small>
+          <h3>Address Downtown</h3>
+          <div>Studio · 1 bath · 519 ft²</div>
+          <b>AED 110,000 / year</b>
+          <div class="metric">
+            ≈ AED 9,167 / month<br />≈ AED 212 / ft² per year
+          </div>
+          <button hidden data-fly="1">Locate tower ↑</button>
+          <a
+            href="https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-downtown-dubai-burj-lake-hotel-the-address-downtown-187787239.html"
+            target="_blank"
+            rel="noopener"
+            >Listing ↗</a
+          >
+        </article>
+        <article>
+          <small>Furnished</small>
+          <h3>Address Dubai Mall</h3>
+          <div>Studio · 1 bath · 551 ft²</div>
+          <b>AED 120,000 / year</b>
+          <div class="metric">
+            ≈ AED 10,000 / month<br />≈ AED 218 / ft² per year
+          </div>
+          <button hidden data-fly="2">Locate tower ↑</button>
+          <a
+            href="https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-downtown-dubai-the-address-dubai-mall-186890856.html"
+            target="_blank"
+            rel="noopener"
+            >Listing ↗</a
+          >
+        </article>
+      </div>
+    </section>
+    <p>
+      Rental listings reviewed December 17, 2026. Check the original ads for
+      current prices and availability. Pins identify building areas. The map
+      uses OpenStreetMap geometry with estimated heights where needed. Facades,
+      lighting and moving traffic are illustrative. No unit view is implied.
+      Infinity Rift is independent of Property Finder and the buildings shown.
+    </p>
+    <footer>
+      <span
+        >©
+        <a href="https://www.openstreetmap.org/copyright"
+          >OpenStreetMap contributors</a
+        >
+        · <a href="https://openfreemap.org/">OpenFreeMap</a> ·
+        <a href="https://openmaptiles.org/">OpenMapTiles</a> ·
+        <a href="/dubai.json">Map data (ODbL)</a></span
+      ><a href="/residence.zip">Download project source ↓</a>
+    </footer>
+  </main>
+  <script type="module">
+    import("/city.js").catch(() => {
+      document.getElementById("loading").innerHTML =
+        '<a href="#compare">3D unavailable · Compare listings ↓</a>';
+      document
+        .querySelectorAll("#times,.routes,#stage article,#stage+nav")
+        .forEach((el) => (el.hidden = true));
+      document.querySelector("canvas").style.height = "220px";
+    });
+  </script>
+</html>

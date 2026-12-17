@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Find federal grants · GrantForge.ai</title>
+    <meta
+      name="description"
+      content="Find federal funding for schools and community projects. Review deadlines and applicant types, and save a shortlist to share with your team."
+    />
+    <link rel="icon" href="mark.png" />
+    <link href="style.css" rel="stylesheet" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a href="https://grantforge.ai/" aria-label="GrantForge.ai home"
+          ><img src="brand.png" width="172" alt="GrantForge.ai"
+        /></a>
+        <nav>
+          <button id="discover" aria-pressed="true">Discover</button
+          ><button id="saved" aria-pressed="false">
+            Shortlist <b id="n">0</b>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section id="finder">
+        <div class="wrap">
+          <small>FEDERAL FUNDING &nbsp; / &nbsp; GRANT DISCOVERY</small>
+          <h1>What would you <em>fund?</em></h1>
+          <p>
+            Search Grants.gov by topic or program. Multiple words match a
+            phrase.
+          </p>
+          <form id="search" role="search">
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15L22 22" /></svg
+            ><input
+              id="q"
+              type="search"
+              aria-label="Grant keywords"
+              placeholder="Try school nutrition"
+              value="education"
+              maxlength="110"
+            /><button class="gold">Find grants</button>
+          </form>
+          <div class="topics">
+            <span>Explore</span><button>STEM</button
+            ><button>Mental health</button><button>Literacy</button
+            ><button>Nutrition</button>
+          </div>
+        </div>
+      </section>
+      <section class="wrap" id="results" aria-labelledby="heading">
+        <div class="heading">
+          <h2 id="heading" tabindex="-1">Searching Grants.gov…</h2>
+          <div class="tools">
+            <label
+              ><input
+                type="checkbox"
+                title="Includes independent school districts among listed applicant types. Check the notice for restrictions."
+                id="district"
+                checked
+              />
+              Lists school districts</label
+            ><select aria-label="Order results" id="sort">
+              <option value="new">Newest first</option>
+              <option value="due">Closing date first</option>
+            </select>
+          </div>
+          <button hidden id="csv" class="gold">Export CSV ↓</button>
+        </div>
+        <div id="source" role="status"></div>
+        <div id="list"></div>
+        <div id="pager"></div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <p>
+        GrantForge is independent of Grants.gov. Check the full notice for
+        eligibility, amendments and deadlines before applying. Shortlists and
+        recent searches stay in this browser.
+      </p>
+      <a href="https://www.grants.gov/search-grants">Grants.gov ↗</a> &nbsp; ·
+      &nbsp; <a href="https://grantforge.ai/">GrantForge.ai ↗</a> &nbsp; ·
+      &nbsp;
+      <a href="https://portfolio.infinityrift.com/#grants">Infinity Rift</a>
+    </footer>
+    <dialog aria-labelledby="program">
+      <button class="close" autofocus aria-label="Close grant details">
+        ×
+      </button>
+      <div id="detail"></div>
+    </dialog>
+  </body>
+</html>

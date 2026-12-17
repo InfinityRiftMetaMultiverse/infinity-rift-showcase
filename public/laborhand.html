@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Labor Hand · Infinity Rift</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f4;
+      color: #142825;
+      font:
+        16px/1.48 -apple-system,
+        BlinkMacSystemFont,
+        Arial,
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 0 5%;
+    }
+    nav,
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    nav {
+      padding: 23px 0;
+      border-bottom: 1px solid #dce1de;
+      font-size: 14px;
+    }
+    a {
+      color: #11613d;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 7%;
+      padding: 52px 0;
+    }
+    h1 {
+      font-size: clamp(46px, 5vw, 74px);
+      line-height: 1.01;
+      letter-spacing: -0.064em;
+      margin: 20px 0;
+    }
+    p {
+      color: #52635e;
+      font-size: 18px;
+      max-width: 42ch;
+    }
+    small {
+      font-size: 13px;
+      color: #546961;
+    }
+    b {
+      letter-spacing: -0.025em;
+    }
+    strong {
+      color: #11613d;
+      font-size: 13px;
+      letter-spacing: 0.09em;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button {
+      background: none;
+      border: 0;
+      font-weight: 600;
+      padding: 10px;
+    }
+    button:hover {
+      filter: brightness(0.88);
+    }
+    .primary {
+      border-radius: 30px;
+      background: #10683e;
+      color: white;
+      width: 100%;
+      padding: 14px;
+      margin: 18px 0 0;
+    }
+    #stage {
+      background: white;
+      box-shadow: 0 28px 60px -25px #1135243d;
+      border-radius: 30px;
+      padding: 26px;
+      border: 1px solid #dfe6de;
+      min-width: 0;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    header b {
+      font-size: 19px;
+    }
+    label {
+      display: block;
+      margin: 12px 0 4px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    select,
+    input {
+      width: 100%;
+      background: #f3f5f2;
+      border: 1px solid #dce3dd;
+      padding: 11px;
+      border-radius: 11px;
+    }
+    h2 {
+      letter-spacing: -0.04em;
+      margin: 12px 0 4px;
+      line-height: 1.14;
+    }
+    #panel p {
+      font-size: 15px;
+    }
+    .bill {
+      background: #edf6eb;
+      border-radius: 16px;
+      padding: 18px;
+      margin: 18px 0;
+      color: #115b38;
+    }
+    .bill b {
+      font-size: 28px;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      accent-color: #18804c;
+    }
+    video {
+      width: 100%;
+      border-radius: 20px;
+      background: #132923;
+      aspect-ratio: 16/9;
+      margin: 20px 0;
+    }
+    footer {
+      padding: 30px 0 50px;
+    }
+    #tip {
+      min-height: 56px;
+      font-size: 17px;
+    }
+    #tour {
+      background: #142825;
+      color: white;
+      border-radius: 28px;
+      padding: 12px 20px;
+      margin-right: 12px;
+    }
+    #reset {
+      font-size: 14px;
+    }
+    #film {
+      padding-top: 24px;
+      border-top: 1px solid #dce1de;
+    }
+    @media (max-width: 740px) {
+      article {
+        display: block;
+        padding: 24px 0;
+      }
+      #stage {
+        margin-top: 24px;
+        padding: 18px;
+      }
+      h1 {
+        font-size: 44px;
+        margin: 10px 0;
+      }
+      p {
+        font-size: 16px;
+      }
+      nav {
+        font-size: 13px;
+      }
+      #tip {
+        min-height: 0;
+      }
+      #tour {
+        font-size: 14px;
+      }
+      #film a {
+        font-size: 14px;
+      }
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    #panel small {
+      font-variant-numeric: tabular-nums;
+    }
+    #panel form {
+      animation: enter 0.28s ease-out;
+    }
+    #stage {
+      border: 1px solid #153d2815;
+    }
+    #stage header b {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #stage header b:before {
+      display: inline-grid;
+      place-items: center;
+      content: "LH";
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: #11613d;
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+    }
+    #stage progress {
+      height: 6px;
+      border-radius: 9px;
+    }
+    #panel label {
+      font-weight: 600;
+    }
+    #panel input,
+    #panel select {
+      min-height: 46px;
+    }
+    #revise {
+      width: 100%;
+      margin-top: 5px;
+    }
+    #panel .bill {
+      box-shadow: inset 3px 0 #148055;
+    }
+    .primary {
+      min-height: 48px;
+    }
+    #panel input:focus-visible,
+    #panel select:focus-visible {
+      outline: 2px solid #15654a;
+      outline-offset: 3px;
+    }
+    #tip {
+      color: #2c5446;
+    }
+    #film video {
+      background: #0b1915;
+    }
+    @keyframes enter {
+      from {
+        opacity: 0.1;
+        transform: translateY(6px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #panel form {
+        animation: none;
+      }
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="/">← Infinity Rift</a
+      ><a href="https://laborhand.com/">LaborHand.com ↗</a>
+    </nav>
+    <article>
+      <div>
+        <strong>LABOR HAND &nbsp; / &nbsp; PRODUCT DEMO</strong>
+        <h1>One job.<br />Both sides.</h1>
+        <p>
+          Follow a job from the customer’s first post to the laborer’s first
+          review.
+        </p>
+        <p id="tip" aria-live="polite"></p>
+        <button id="tour">▶ Play guided tour</button
+        ><a href="#film">Watch video ↓</a>
+      </div>
+      <div id="stage">
+        <header>
+          <b>Labor Hand</b><button id="reset">Start over ↻</button>
+        </header>
+        <progress id="bar" max="5" aria-label="Job progress"></progress>
+        <div id="panel"></div>
+      </div>
+    </article>
+    <small
+      >Portfolio simulation with fictional profiles. No real listings, hires,
+      reviews or payments.</small
+    >
+    <div id="film">
+      <h2>How the marketplace works</h2>
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        src="https://portfolio.infinityrift.com/laborhand.mp4"
+        aria-label="Labor Hand narrated walkthrough with on-screen instructions"
+      ></video>
+    </div>
+    <footer>
+      <b>About this build</b>
+      <p>
+        Infinity Rift built this interactive preview for our client Labor Hand.
+        It illustrates the customer and laborer profiles described on
+        <a href="https://laborhand.com/">LaborHand.com</a>. Shared with client
+        permission. This standalone demo runs in plain JavaScript.
+      </p>
+      <a href="/laborhand.html" download="LaborHand-demo.html"
+        >Download demo source ↓</a
+      >
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      jobs = ["Furniture assembly", "Lawn maintenance", "Move a couch"],
+      prices = [90, 75, 75],
+      times = ["Saturday · 9 AM", "Saturday · 2 PM", "Sunday · 10 AM"];
+    let step = 0,
+      job = 0,
+      price = 90,
+      offer = 90,
+      time = 0,
+      stars = 0,
+      timer;
+    const tips = [
+      "Choose a task, a time and a budget. Sarah can see the full job before posting.",
+      "Now you’re Jordan. Check the posted price and make an offer for the work.",
+      "Sarah can compare the offer with her budget and check Jordan’s work history.",
+      "Both profiles now show the same agreed price and appointment. Confirm when the job is done.",
+      "Sarah’s rating updates Jordan’s work history. Choose a rating to see the result.",
+      "The completed job adds one review to Jordan’s profile. Start over to try a different price.",
+    ];
+    const select = (id, title, list, n) =>
+      '<label for="' +
+      id +
+      '">' +
+      title +
+      '</label><select id="' +
+      id +
+      '">' +
+      list
+        .map(
+          (v, i) =>
+            "<option " + (n === i ? "selected" : "") + ">" + v + "</option>",
+        )
+        .join("") +
+      "</select>";
+    const amount = (title, n) =>
+      '<label for="amount">' +
+      title +
+      ' ($)</label><input type="number" min="1" max="9999" required id="amount" value="' +
+      n +
+      '">';
+    function render() {
+      $("bar").value = Math.min(5, step + 1);
+      $("tip").textContent = tips[step];
+      const summary =
+        '<div class="bill">' +
+        jobs[job] +
+        '<div class="row"><small>' +
+        times[time] +
+        "</small><b>$" +
+        (step < 2 ? price : offer) +
+        "</b></div></div>";
+      $("panel").innerHTML =
+        "<form><small>" +
+        [
+          "Sarah · Customer",
+          "Jordan · Laborer",
+          "Sarah · Customer",
+          "Scheduled · Both profiles",
+          "Sarah · Customer",
+          "Jordan · Laborer",
+        ][step] +
+        '</small><h2 tabindex="-1">' +
+        [
+          "Post a job",
+          "Nearby work",
+          "Review offer",
+          "You’re booked",
+          "Rate the work",
+          "Job complete",
+        ][step] +
+        "</h2>" +
+        (step ? summary : "") +
+        [
+          select("job", "Task", jobs, job) +
+            select("time", "When", times, time) +
+            amount("Budget", price),
+          amount("Your offer", offer) +
+            "<p>" +
+            [
+              "2 miles away · Tools required",
+              "1 mile away · Mower provided",
+              "3 miles away · Two people needed",
+            ][job] +
+            "</p>",
+          "<b>Jordan P. &nbsp; ★ 4.80</b><p>20 completed jobs · 20 reviews</p><p>" +
+            (price === offer
+              ? "Matches your budget"
+              : "$" +
+                Math.abs(price - offer) +
+                (price > offer ? " under" : " over") +
+                " budget") +
+            "</p>",
+          "<p>Sarah and Jordan agreed on the schedule. " +
+            [
+              "Jordan will bring the tools.",
+              "Sarah will provide a mower.",
+              "Jordan will bring a second mover.",
+            ][job] +
+            "</p>",
+          '<label for="rating">Your rating</label><select required id="rating"><option value="" disabled selected>Choose a rating</option>' +
+            [1, 2, 3, 4, 5]
+              .map(
+                (n) =>
+                  '<option value="' +
+                  n +
+                  '">' +
+                  n +
+                  " star" +
+                  (n > 1 ? "s" : "") +
+                  "</option>",
+              )
+              .join("") +
+            "</select>",
+          "<b>Jordan P. &nbsp; ★ " +
+            ((96 + stars) / 21).toFixed(2) +
+            "</b><p>21 jobs completed · 21 reviews<br>Latest review · " +
+            stars +
+            " / 5 stars</p>",
+        ][step] +
+        '<button class="primary">' +
+        [
+          "Post sample job",
+          "Send offer",
+          "Accept offer",
+          "Mark complete",
+          "Save review",
+          "Try another job",
+        ][step] +
+        "</button>" +
+        (step === 2
+          ? '<button type="button" id="revise">Revise offer</button>'
+          : "") +
+        "</form>";
+      if (!step)
+        $("job").onchange = (e) =>
+          ($("amount").value = prices[e.target.selectedIndex]);
+      if (step === 4) {
+        const save = document.querySelector(".primary");
+        save.disabled = true;
+        $("rating").onchange = () => (save.disabled = !$("rating").value);
+      }
+      if (step === 2)
+        $("revise").onclick = () => {
+          stop();
+          step = 1;
+          render();
+          $("tip").textContent =
+            "Sarah asked for a revision. Her budget is $" +
+            price +
+            ". Your last offer was $" +
+            offer +
+            ".";
+          $("amount").focus();
+          $("amount").select();
+        };
+      document.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        stop();
+        next();
+        document.querySelector("h2").focus({ preventScroll: true });
+      };
+    }
+    function next() {
+      if (!step) {
+        job = $("job").selectedIndex;
+        time = $("time").selectedIndex;
+        price = offer = +$("amount").value;
+      }
+      if (step === 1) offer = +$("amount").value;
+      if (step === 4) {
+        stars = +$("rating").value;
+        if (!stars) return;
+      }
+      step = (step + 1) % 6;
+      render();
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $("tour").textContent = "▶ Play guided tour";
+    }
+    function reset() {
+      stop();
+      step = job = time = 0;
+      price = offer = 90;
+      stars = 0;
+      render();
+    }
+    $("tour").onclick = () => {
+      if (timer) return stop();
+      reset();
+      $("tour").textContent = "Ⅱ Stop tour";
+      timer = setInterval(() => {
+        if (step === 1) $("amount").value = 85;
+        if (step === 4) $("rating").value = "5";
+        next();
+        if (step === 5) stop();
+      }, 4500);
+    };
+    $("reset").onclick = reset;
+    $("panel").oninput = stop;
+    render();
+  </script>
+</html>
