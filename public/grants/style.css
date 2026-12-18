@@ -567,7 +567,6 @@ input[type="checkbox"] {
     padding-inline: 7px;
   }
 }
-
 .tools label,
 footer a {
   display: inline-flex;
@@ -576,4 +575,104 @@ footer a {
 }
 .tools label {
   cursor: pointer;
+}
+
+#finder .title-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 6px 0 1px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+  color: inherit;
+}
+.tools label {
+  min-height: 46px;
+  padding-right: 5px;
+}
+/*controls*/
+#finder .title-filter input,
+.tools label input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -10px;
+  color: var(--blue);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#finder .title-filter,
+.tools label {
+  gap: 0;
+}
+#finder .title-filter input:before,
+.tools label input:before {
+  content: "";
+  width: 19px;
+  height: 19px;
+  background: #fff;
+  border: 1.5px solid #698298;
+  border-radius: 6px;
+  display: grid;
+  place-content: center;
+}
+#finder .title-filter input:checked:before,
+.tools label input:checked:before {
+  content: "✓";
+  font: 700 16px/1 system-ui;
+  color: white;
+  background: #165a97;
+  border-color: #165a97;
+}
+#finder .title-filter input:checked:before {
+  color: #10355d;
+  background: #ffbc44;
+  border-color: #ffbc44;
+}
+@media (forced-colors: active) {
+  #finder .title-filter input,
+  .tools label input {
+    appearance: auto;
+  }
+}
+@media (max-width: 400px) {
+  .tools {
+    row-gap: 1px;
+  }
+  .tools label {
+    font-size: 12px;
+  }
+  .tools select {
+    max-width: 115px;
+  }
+}
+
+.tools select,
+#source button,
+.topics button {
+  min-height: 44px;
+}
+#source .scope {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.title-filter:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .tools label {
+    padding-right: 0;
+    gap: 4px;
+  }
+  .tools select {
+    max-width: 120px;
+  }
 }

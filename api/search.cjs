@@ -15,9 +15,16 @@ async function request(route, payload) {
 module.exports = async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "GET") return res.status(405).json({ error: "Use GET" });
-  const { q = "", school = "", sort = "", page = "1", id } = req.query;
+  const {
+    q = "",
+    school = "",
+    sort = "",
+    titles = "0",
+    page = "1",
+    id,
+  } = req.query;
   if (
-    [q, school, sort, page].some((x) => typeof x !== "string") ||
+    [q, school, sort, page, titles].some((x) => typeof x !== "string") ||
     q.length > 110 ||
     !/^[1-9]\d{0,2}$/.test(page)
   )
@@ -50,43 +57,45 @@ module.exports = async (req, res) => {
           .slice(0, 1800),
       };
     } else {
+      const needle = q.trim().toLowerCase().replace(/^"|"$/g, "");
+      const strict = titles === "1" && needle.length > 0;
+      const start = (+page - 1) * 10;
       const d = await request("search2", {
         keyword:
           /\s/.test(q.trim()) && !q.includes('"')
             ? '"' + q.trim() + '"'
             : q.trim(),
-        rows: 10,
+        rows: strict ? 100 : 10,
         oppStatuses: "posted",
         sortBy: sort === "due" ? "closeDate|asc" : "openDate|desc",
-        startRecordNum: (+page - 1) * 10,
+        startRecordNum: strict ? 0 : start,
         ...(school === "1" ? { eligibilities: "05" } : {}),
       });
       if (!Array.isArray(d.oppHits) || !Number.isInteger(Number(d.hitCount)))
         throw Error("no data");
+      const hits = d.oppHits
+        .filter((x) => /^\d+$/.test(x.id) && x.oppStatus === "posted")
+        .map(
+          ({ id, title, number, agency, agencyCode, openDate, closeDate }) => ({
+            id,
+            title,
+            number,
+            agency,
+            agencyCode,
+            openDate,
+            closeDate,
+          }),
+        );
+      const matches = strict
+        ? hits.filter((x) => String(x.title).toLowerCase().includes(needle))
+        : hits;
       result = {
-        count: Number(d.hitCount),
-        rows: d.oppHits
-          .filter((x) => /^\d+$/.test(x.id) && x.oppStatus === "posted")
-          .map(
-            ({
-              id,
-              title,
-              number,
-              agency,
-              agencyCode,
-              openDate,
-              closeDate,
-            }) => ({
-              id,
-              title,
-              number,
-              agency,
-              agencyCode,
-              openDate,
-              closeDate,
-            }),
-          ),
+        count: strict ? matches.length : Number(d.hitCount),
+        rows: strict ? matches.slice(start, start + 10) : matches,
         asOf: new Date().toISOString(),
+        ...(strict
+          ? { available: Number(d.hitCount), scanned: d.oppHits.length }
+          : {}),
       };
     }
     res.setHeader(

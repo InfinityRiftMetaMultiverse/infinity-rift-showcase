@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node src/flight.test.mjs && node verify.mjs",
+    "test": "node src/flight.test.mjs && node verify.mjs && node api/search.test.cjs",
     "build": "node build.mjs",
     "start": "node build.mjs && python3 -m http.server 8091 --bind 127.0.0.1 --directory public"
   },

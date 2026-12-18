@@ -9,8 +9,8 @@
       content="Find federal funding for schools and community projects. Review deadlines and applicant types, and save a shortlist to share with your team."
     />
     <link rel="icon" href="mark.png" />
-    <link href="style.css" rel="stylesheet" />
-    <script src="app.js" defer></script>
+    <link href="style.css?v=5" rel="stylesheet" />
+    <script src="app.js?v=5" defer></script>
   </head>
   <body>
     <header>
@@ -32,8 +32,7 @@
           <small>FEDERAL FUNDING &nbsp; / &nbsp; GRANT DISCOVERY</small>
           <h1>What would you <em>fund?</em></h1>
           <p>
-            Search Grants.gov by topic or program. Multiple words match a
-            phrase.
+            Search full grant notices or narrow results to words in the title.
           </p>
           <form id="search" role="search">
             <svg
@@ -55,9 +54,13 @@
               maxlength="110"
             /><button class="gold">Find grants</button>
           </form>
+          <label class="title-filter"
+            ><input type="checkbox" id="titles" />Match the phrase in the
+            title</label
+          >
           <div class="topics">
             <span>Explore</span><button>STEM</button
-            ><button>Mental health</button><button>Literacy</button
+            ><button>Mental health</button><button>Upward Bound</button
             ><button>Nutrition</button>
           </div>
         </div>

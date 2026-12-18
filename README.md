@@ -13,7 +13,7 @@ A collection of browser builds by Ethan Paulson and Infinity Rift LLC. This publ
 | [Connector Studio](https://portfolio.infinityrift.com/connector.html) | Test a spacing conflict and check your export | [Geometry](src/connector.js) · [Python check](public/code/check_header.py) |
 | [Skyline Courier](https://portfolio.infinityrift.com/courier/) | Boost through a canyon | [Flight and camera](src/courier) |
 | [Labor Hand](https://portfolio.infinityrift.com/laborhand.html) | Agree on a price and submit a sample rating | [Standalone recreation](public/laborhand.html) |
-| [GrantForge](https://demo.grantforge.ai/) | Search by program and inspect its notice | [Search adapter](api/search.cjs) · [Interface](public/grants) |
+| [GrantForge](https://grantforge.infinityrift.com/) | Search by program and inspect its notice | [Search adapter](api/search.cjs) · [Interface](public/grants) |
 | [CoolFlow Suite](https://portfolio.infinityrift.com/coolflow/) | Test a scheduling conflict | [Dispatch](public/coolflow) · [CoolQuote example math](src/estimate.cjs) |
 | [Studio](https://infinityrift.com/) | Move across the infinity sculpture | [WebGL model](src/orbit.js) |
 
@@ -33,7 +33,7 @@ Open [the local gallery](http://127.0.0.1:8091). The static server binds to loop
 curl -fL https://portfolio.infinityrift.com/dubai.json -o public/dubai.json
 ```
 
-The local GrantForge view uses a labelled education snapshot when the live function is absent. The public website connects to Grants.gov. Labor Hand links to its narrated walkthrough on the portfolio. The browser game and separate uncompiled Unreal Engine source are distinct builds.
+The local GrantForge view uses a labelled education snapshot when the live function is absent. The public website connects to Grants.gov. Full searches may match descriptions. The optional phrase filter checks titles in the first 100 notices in the chosen order and states the number scanned. Try a search for Upward Bound and open the official notice. Labor Hand links to its narrated walkthrough on the portfolio. The browser game and separate uncompiled Unreal Engine source are distinct builds.
 
 ### Python workflow tests
 

@@ -16,6 +16,7 @@ const escape = (x) =>
         c
       ],
   );
+const titles = $("#titles");
 const link = (id) =>
   "https://www.grants.gov/search-results-detail/" + encodeURIComponent(id);
 function read(key) {
@@ -116,7 +117,7 @@ function render() {
       "</h3><p>" +
       (book
         ? "Save an opportunity to compare deadlines or export it for your team."
-        : "Try a broader topic or remove the applicant filter.") +
+        : "Try a broader topic, turn off the title filter or include all applicant types.") +
       "</p><button data-reset>Explore education grants →</button>" +
       (!book && district.checked
         ? "<button data-broader>All applicant types →</button>"
@@ -197,6 +198,7 @@ function params(pg) {
     school: district.checked ? "1" : "0",
     sort: sort.value,
     page: pg,
+    ...(titles.checked ? { titles: "1" } : {}),
   });
 }
 function saveState() {
@@ -243,7 +245,9 @@ async function search(pg = 1, scroll = false) {
             Date.parse(x.closeDate) >= new Date().setHours(0, 0, 0, 0)),
       );
       const term = q.value.trim().toLowerCase();
-      if (term && term !== "education")
+      if (titles.checked && term)
+        a = a.filter((x) => x.title.toLowerCase().includes(term));
+      else if (term && term !== "education")
         a = a.filter((x) =>
           [x.title, x.agency, x.number].join(" ").toLowerCase().includes(term),
         );
@@ -288,6 +292,33 @@ async function search(pg = 1, scroll = false) {
     : '<span class="live">Grants.gov</span> &nbsp;·&nbsp; Checked ' +
       escape(stamp) +
       " &nbsp;·&nbsp; Select a title for details";
+  if (!backup && q.value.trim()) {
+    if (titles.checked && !rows.length) {
+      const empty = list.querySelector(".empty");
+      empty.querySelector("h3").textContent = "No matching titles";
+      empty.querySelector("p").textContent =
+        "Search the full notice to include programs that mention this topic in the description.";
+      const widen = document.createElement("button");
+      widen.textContent = "Search full notices →";
+      widen.onclick = () => {
+        titles.checked = false;
+        search();
+      };
+      empty.querySelector("p").after(widen);
+    }
+    const note = document.createElement("span");
+    note.className = "scope";
+    note.textContent = titles.checked
+      ? data.scanned < data.available
+        ? "Title filter applied to the first " +
+          data.scanned +
+          " of " +
+          data.available +
+          " notices in this order. Narrow the phrase for more specific results."
+        : "Title filter applied to all matching notices."
+      : "Results can match the description as well as the title. Check the notice for eligibility.";
+    source.append(note);
+  }
   const pages = Math.ceil(data.count / 10);
   if (page > 1 || pages > 1)
     pager.innerHTML =
@@ -363,10 +394,12 @@ document.addEventListener("click", (e) => {
   if ("reset" in a) {
     q.value = "education";
     district.checked = true;
+    titles.checked = false;
     search();
   }
   if (b.closest(".topics") || a.topic) {
     q.value = a.topic || b.textContent;
+    titles.checked = false;
     search();
   }
 });
@@ -374,7 +407,7 @@ $("#search").onsubmit = (e) => {
   e.preventDefault();
   search();
 };
-district.onchange = sort.onchange = () => search();
+district.onchange = sort.onchange = titles.onchange = () => search();
 $("#saved").onclick = shortlist;
 $("#discover").onclick = () => search(page);
 $(".close").onclick = () => dialog.close();
@@ -411,5 +444,6 @@ q.value = (init.get("q") ?? "education").slice(0, 110);
 district.checked = init.get("school") !== "0";
 sort.value = init.get("sort") === "due" ? "due" : "new";
 $("#n").textContent = saved.length;
+titles.checked = init.get("titles") === "1";
 if (init.has("saved")) shortlist();
 else search(Math.min(999, Math.max(1, parseInt(init.get("page")) || 1)));
