@@ -142,13 +142,13 @@ function draw() {
   $("status").textContent = dirty
     ? "Preview only. Generate a valid model to check spacing and enable exports."
     : error ||
-    (pass ? "Spacing passes" : "Spacing conflict") +
-      " · " +
-      web.toFixed(2) +
-      " mm between holes. " +
-      (pass
-        ? "Minimum 0.40 mm."
-        : "Increase pitch to at least " + (hole + 0.4).toFixed(2) + " mm.");
+      (pass ? "Spacing passes" : "Spacing conflict") +
+        " · " +
+        web.toFixed(2) +
+        " mm between holes. " +
+        (pass
+          ? "Minimum 0.40 mm."
+          : "Increase pitch to at least " + (hole + 0.4).toFixed(2) + " mm.");
   group.visible = !error;
   if (error) {
     $("drawing").replaceChildren();

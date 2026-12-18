@@ -568,5 +568,12 @@ input[type="checkbox"] {
   }
 }
 
-.tools label, footer a { display: inline-flex; align-items: center; min-height: 44px; }
-.tools label { cursor: pointer; }
+.tools label,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.tools label {
+  cursor: pointer;
+}
