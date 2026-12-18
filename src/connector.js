@@ -138,9 +138,10 @@ function draw() {
       : "";
   const pass = !error && web >= 0.4 - 1e-8;
   $("svg").disabled = $("json").disabled = $("cad").disabled = !pass || dirty;
-  $("status").className = "status" + (pass ? "" : " bad");
-  $("status").textContent =
-    error ||
+  $("status").className = "status" + (dirty ? " pending" : pass ? "" : " bad");
+  $("status").textContent = dirty
+    ? "Preview only. Generate a valid model to check spacing and enable exports."
+    : error ||
     (pass ? "Spacing passes" : "Spacing conflict") +
       " · " +
       web.toFixed(2) +
