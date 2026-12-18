@@ -3,7 +3,23 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1, viewport-fit=cover"
-  /><title>Rift Run · Orbital Relay · Infinity Rift</title>
+  /><title>Rift Run · Orbital Relay · Infinity Rift</title
+  ><meta
+    property="og:image"
+    content="https://portfolio.infinityrift.com/work/rift-run.jpg"
+  /><meta
+    property="og:image:secure_url"
+    content="https://portfolio.infinityrift.com/work/rift-run.jpg"
+  /><meta property="og:image:type" content="image/jpeg" /><meta
+    property="og:image:width"
+    content="1200"
+  /><meta property="og:image:height" content="630" /><meta
+    property="og:image:alt"
+    content="Rift Run | Play the orbital flight course"
+  /><meta name="twitter:card" content="summary_large_image" /><meta
+    name="twitter:image"
+    content="https://portfolio.infinityrift.com/work/rift-run.jpg"
+  />
   <meta
     name="description"
     content="Pilot an orbital interceptor through eight relay gates. A real-time 3D game by Infinity Rift."
@@ -466,6 +482,291 @@
         display: none;
       }
     }
+    #brand img {
+      width: clamp(133px, 14vw, 193px);
+      height: auto;
+    }
+    #splash .label {
+      color: #ffcb85;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    #splash .label:before {
+      content: "";
+      width: 27px;
+      height: 13px;
+      transform: skew(-24deg);
+      background: linear-gradient(
+        90deg,
+        #ffa456 32%,
+        transparent 32%,
+        transparent 42%,
+        #ffa456 62%,
+        transparent 62%,
+        transparent 74%,
+        #ffa456 87%,
+        transparent 87%
+      );
+    }
+    #headline {
+      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.068em;
+      font-style: normal;
+      line-height: 0.87;
+      transform: skew(-10deg);
+      padding-left: 0.061em;
+      letter-spacing: -0.049em;
+    }
+    #headline span {
+      color: #ffc584;
+      letter-spacing: -0.048em;
+    }
+    #headline.long {
+      font-family: inherit;
+      letter-spacing: -0.05em;
+    }
+    #splash p {
+      max-width: 33ch;
+    }
+    #tip {
+      font: 500 13px/1.45 system-ui !important;
+      letter-spacing: normal !important;
+      color: #c5d3e7 !important;
+    }
+    #launch {
+      background: linear-gradient(132deg, #ffe0ad, #ffbe78);
+      border-color: #ffdcac;
+      box-shadow: 0 4px 27px #ffae4526;
+      gap: 15px;
+    }
+    #launch:not([disabled]):after {
+      content: "";
+      display: inline-block;
+      border-block: 5px solid transparent;
+      border-left: 8px solid currentColor;
+    }
+    #launch:hover {
+      background: #ffebca;
+    }
+    #label {
+      font: 700 11px/1.4 system-ui;
+      letter-spacing: 0.21em;
+    }
+    #toast {
+      color: white;
+      border: 1px solid #ffffff1c;
+      backdrop-filter: blur(7px);
+      font-weight: 520;
+      font-size: 14px;
+    }
+    #summary {
+      filter: none;
+      background: linear-gradient(107deg, #030d1ccc, #030d1c4f);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid #adc8dc21;
+    }
+    #summary small,
+    .bar small {
+      font: 650 10px/1.3 system-ui;
+      letter-spacing: 0.14em;
+      color: #cbdef1;
+    }
+    #life {
+      color: #90ebff;
+      font-size: 20px !important;
+      letter-spacing: 0.05em !important;
+    }
+    #toast {
+      top: max(104px, 16%);
+    }
+    #gateGuide {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      will-change: transform;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      color: #ffdb9b;
+      font:
+        650 11px/1.2 ui-monospace,
+        monospace;
+      letter-spacing: 0.05em;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #0b1521dc;
+      border: 1px solid #ffca8838;
+      text-shadow: 0 1px 3px #030a16;
+      white-space: nowrap;
+    }
+    #gateGuide:before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      margin-top: -3px;
+    }
+    #gateGuide.ready {
+      color: #99f8ed;
+      border-color: #97ffff44;
+    }
+    #radar {
+      background-color: #03101fbd;
+    }
+    #aim {
+      box-shadow: 0 0 0 1px #00172890;
+    }
+    #speed {
+      font-variant-numeric: tabular-nums;
+    }
+    footer {
+      gap: 12px;
+    }
+    footer a {
+      color: #deebf8;
+    }
+    footer small {
+      text-align: right;
+      font: 600 12px/1.3 system-ui;
+      letter-spacing: 0;
+      text-transform: none;
+      color: #b3c7de;
+    }
+    footer small a {
+      margin-left: 16px;
+    }
+    #sourceDetail {
+      white-space: nowrap;
+    }
+    @media (max-width: 800px) {
+      #summary {
+        padding: 8px 10px;
+        gap: 12px;
+        top: 15px;
+      }
+      #life {
+        font-size: 14px !important;
+      }
+      #summary small {
+        font-size: 11px;
+        letter-spacing: 0.035em;
+      }
+      #toast {
+        top: 15%;
+      }
+      #gateGuide {
+        font-size: 10px;
+      }
+      #tip {
+        font-size: 12px !important;
+      }
+      #sourceDetail {
+        display: none;
+      }
+      footer small a {
+        margin: 0;
+      }
+      footer {
+        gap: 6px;
+      }
+      footer a {
+        font-size: 11px;
+      }
+      #splash p {
+        max-width: 38ch;
+      }
+      #headline {
+        font-size: clamp(42px, 13vw, 82px);
+        white-space: nowrap;
+      }
+      #headline.long {
+        font-size: clamp(34px, 10vw, 72px);
+      }
+      #label {
+        font-size: 10px;
+      }
+      #splash .label:before {
+        height: 11px;
+        width: 24px;
+      }
+    }
+    @media (max-width: 380px) {
+      header button {
+        font-size: 11px;
+        padding: 7px 8px;
+      }
+      #summary {
+        gap: 8px;
+      }
+      #splash button {
+        font-size: 13px;
+        padding: 10px 13px;
+      }
+      #launch {
+        gap: 10px;
+      }
+      footer a {
+        font-size: 10px;
+      }
+    }
+    @media (max-height: 580px) and (orientation: landscape) {
+      #splash p {
+        max-width: 33ch;
+        font-size: 13px;
+      }
+      #splash button {
+        font-size: 12px;
+        padding: 8px 11px;
+      }
+      #headline {
+        font-size: 43px;
+      }
+      #headline br {
+        display: none;
+      }
+      #veil {
+        background: linear-gradient(90deg, #050b16f2, transparent 74%);
+      }
+      footer a {
+        min-height: 30px;
+      }
+      header {
+        top: 2px;
+      }
+      #summary {
+        top: 7px;
+      }
+      #label {
+        font-size: 9px;
+      }
+      #toast {
+        top: 12%;
+      }
+      #launch {
+        gap: 6px;
+      }
+      #splash {
+        left: 4vw;
+        max-width: 57vw;
+      }
+    }
+    @media (max-height: 580px) and (orientation: portrait) {
+      #splash {
+        top: auto;
+        bottom: 55px;
+        max-width: 90vw;
+        transform: none;
+      }
+      #splash small {
+        display: none;
+      }
+    }
   </style>
   <canvas
     id="space"
@@ -474,7 +775,9 @@
   <div id="veil"></div>
   <div id="flash"></div>
   <header>
-    <a href="/" id="brand"><b>∞</b> Infinity Rift</a>
+    <a href="/" id="brand"
+      ><img src="/irlogo.png" alt="Infinity Rift" width="516" height="53"
+    /></a>
     <div class="actions">
       <button id="sound" aria-pressed="false">Sound off</button
       ><button id="pause" hidden>Pause</button>
@@ -485,21 +788,29 @@
       <div class="label" id="label">
         Orbital relay &nbsp; / &nbsp; Sector 07
       </div>
-      <h1 id="headline">Rift <br />Run</h1>
+      <h1 id="headline">Rift <br /><span>Run</span></h1>
       <p id="brief">
-        Fly through eight gold gates above the planet. Miss three and the run
-        ends.
+        Clear eight gates before your shields run out. Each miss costs one
+        shield.
       </p>
       <div class="actions">
         <button class="primary" id="launch" disabled>Loading ship…</button
         ><button id="watch" disabled>Watch flight</button
         ><button id="restart" hidden>Restart</button>
       </div>
-      <small id="tip">Drag the radar dot or use WASD · Space to boost</small>
+      <small id="tip">Drag to steer or use WASD · Hold Space to boost</small>
     </div>
     <footer>
-      <a href="/arcade.html">Play classic arcade ↗</a
-      ><a href="/RiftRun.zip" download>Classic UE5 source ↓</a>
+      <a href="/arcade.html">Classic arcade ↗</a
+      ><small
+        ><span id="sourceDetail">Browser flight in Three.js</span
+        ><a
+          href="/RiftRun.zip"
+          download
+          title="Separate Unreal Engine 5 C++ source for the classic game"
+          >Classic UE5 source · uncompiled ↓</a
+        ></small
+      >
     </footer>
   </main>
   <div id="hud" hidden>
@@ -509,6 +820,7 @@
       <div><small>Shield</small><b id="life"></b></div>
       <div><small>Time</small><b id="clock"></b></div>
     </div>
+    <div id="gateGuide" aria-hidden="true"></div>
     <div id="toast" role="status"></div>
     <div class="bar">
       <div>
@@ -518,7 +830,7 @@
         ><button id="take" hidden>Take control</button>
       </div>
       <div>
-        <div id="hint">Match dot to ring</div>
+        <div id="hint">Steer into the ring</div>
         <div id="radar"><i id="aim"></i><i id="player"></i></div>
       </div>
     </div>

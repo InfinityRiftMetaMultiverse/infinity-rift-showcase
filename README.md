@@ -2,14 +2,14 @@
 
 [Open the portfolio](https://portfolio.infinityrift.com/) · [Studio](https://infinityrift.com/) · [Verification guide](docs/verification.md) · [Architecture](docs/architecture.md)
 
-![Orbital gates above a planet at sunrise](docs/game.jpg)
+![Rift Run approaching its first relay gate in the browser](docs/game.jpg)
 
 A collection of browser builds by Ethan Paulson and Infinity Rift LLC. This public edition was assembled during the week of December 14, 2026. It contains portfolio recreations and original engineering studies. Private production repositories, customer data, voices, credentials and production infrastructure remain outside the release.
 
 | Project | What to try | Implementation |
 | --- | --- | --- |
-| [Rift Run](https://portfolio.infinityrift.com/rift.html) | Watch a lap and take control halfway through | [Flight model and renderer](src/rift) |
-| [Downtown Dubai](https://portfolio.infinityrift.com/residence.html) | Fly to a tower and compare asking rents | [Map scene](src/city.js) |
+| [Rift Run](https://portfolio.infinityrift.com/rift.html) | Watch a lap and take control halfway through | [Flight model and renderer](src/rift) · [Engineering notes](docs/webgl.md#rift-run) |
+| [Downtown Dubai](https://portfolio.infinityrift.com/residence.html) | Fly to a tower and compare asking rents | [Map scene](src/city.js) · [Lighting and data](docs/webgl.md#downtown-dubai) |
 | [Connector Studio](https://portfolio.infinityrift.com/connector.html) | Test a spacing conflict and check your export | [Geometry](src/connector.js) · [Python check](public/code/check_header.py) |
 | [Skyline Courier](https://portfolio.infinityrift.com/courier/) | Boost through a canyon | [Flight and camera](src/courier) |
 | [Labor Hand](https://portfolio.infinityrift.com/laborhand.html) | Agree on a price and submit a sample rating | [Standalone recreation](public/laborhand.html) |

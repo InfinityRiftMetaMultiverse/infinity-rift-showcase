@@ -1,3 +1,15 @@
+import {
+  foliage,
+  city as mat,
+  lake,
+  ground,
+  asphalt,
+  night,
+  time as elapsed,
+  illuminate,
+  changeLight,
+  addSky,
+} from "./atmosphere.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const $ = (id) => document.getElementById(id),
@@ -6,7 +18,7 @@ const $ = (id) => document.getElementById(id),
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(48, 1, 4, 12500),
   orbit = new OrbitControls(cam, c);
-r.setPixelRatio(Math.min(1.5, devicePixelRatio));
+r.setPixelRatio(Math.min(1.65, devicePixelRatio));
 orbit.maxPolarAngle = 1.49;
 orbit.minDistance = 180;
 orbit.maxDistance = 3350;
@@ -28,72 +40,17 @@ const listings = [
   [120000, "Studio · 1 bath · 551 ft²", "Furnished"],
 ];
 let tour = 0,
-  mode = 1,
-  night = { value: 0 },
   selected = 0,
   fly,
   show = true;
-const colors = [
-  ["#edf4f8", "#ffdfbd", "#132039"],
-  ["#e4d6bd", "#eac099", "#152039"],
-  ["#538ea3", "#558194", "#0b2035"],
-  ["#817f76", "#806959", "#655139"],
-  ["#8b9964", "#9d8958", "#1a342b"],
-].map((l) => l.map((v) => new T.Color(v)));
-scene.background = new T.Color();
-scene.fog = new T.FogExp2(0xdfe4e2, 0.00041);
-const basic = colors.map(() => new T.MeshBasicMaterial({ side: T.DoubleSide }));
-let base = new T.Mesh(new T.PlaneGeometry(20000, 20000), basic[1]);
-base.rotation.x = -Math.PI / 2;
-base.position.y = -1;
-scene.add(base);
+let towerMesh, waterMesh;
+const floor = new T.Mesh(new T.PlaneGeometry(24000, 24000), ground);
+floor.geometry.rotateX(-Math.PI / 2);
+scene.userData.floor = floor;
+scene.add(floor);
+addSky(scene);
 function light(i) {
-  night.value = [0, 0.35, 1][i];
-  const art = document.createElement("canvas");
-  mode = i;
-  art.width = 1024;
-  art.height = 512;
-  let ctx = art.getContext("2d"),
-    gradient = ctx.createLinearGradient(0, 0, 0, 113);
-  gradient.addColorStop(0, ["#4886be", "#58749c", "#050814"][i]);
-  gradient.addColorStop(0.35, ["#a7ccea", "#fdc69a", "#1b253d"][i]);
-  gradient.addColorStop(1, ["#edf4f8", "#ffdfbd", "#132039"][i]);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1024, 512);
-  const sun = ctx.createRadialGradient(757, 94, 0, 757, 94, 140);
-  sun.addColorStop(0, "#ffffed");
-  sun.addColorStop(0.086, "#fff4d8");
-  sun.addColorStop(0.092, i === 2 ? "#abcaff33" : "#ffe3aa95");
-  sun.addColorStop(1, "#ffffff00");
-  ctx.fillStyle = sun;
-  ctx.fillRect(0, 0, 1024, 512);
-  let seed = 42;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let a = 0; a < 20; a++) {
-    const x = rand() * 1024,
-      y = rand() * 62;
-    for (let j = 0; j < 28; j++) {
-      const u = x + rand() * 140,
-        v = y + rand() * 9;
-      let cloud = ctx.createRadialGradient(u, v, 0, u, v, 8 + rand() * 26);
-      cloud.addColorStop(0, i === 2 ? "#aaaacc06" : "#fffefa17");
-      cloud.addColorStop(1, "#ffffff00");
-      ctx.fillStyle = cloud;
-      ctx.fillRect(u - 34, v - 34, 68, 68);
-    }
-  }
-  if (i === 2) {
-    ctx.fillStyle = "#ecf5ffbd";
-    for (let j = 0; j < 240; j++)
-      ctx.fillRect(rand() * 1024, rand() * 116, 1, 1);
-  }
-  scene.background.dispose?.();
-  scene.background = new T.CanvasTexture(art);
-  scene.background.colorSpace = T.SRGBColorSpace;
-  scene.fog.color.copy(colors[0][i]);
-  basic.forEach((m, j) => m.color.copy(colors[j][i]));
-  if (scene.userData.shadow)
-    scene.userData.shadow.color.copy(basic[1].color).multiplyScalar(0.58);
+  changeLight(i);
   document
     .querySelectorAll("#times button")
     .forEach((b, j) => b.setAttribute("aria-pressed", i === j));
@@ -101,7 +58,7 @@ function light(i) {
 document
   .querySelectorAll("#times button")
   .forEach((b, i) => (b.onclick = () => light(i)));
-light(0);
+light(1);
 function mesh(p, m, normal = false) {
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(p, 3));
@@ -115,117 +72,106 @@ function tri(pts, y, a) {
   for (let face of T.ShapeUtils.triangulateShape(path, []))
     for (let i of face) a.push(path[i].x, y, path[i].y);
 }
-const mat = new T.ShaderMaterial({
-  side: T.DoubleSide,
-  uniforms: { night },
-  vertexShader: `
- varying vec3 pos,N;
- void main(){pos=position;N=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-`,
-  fragmentShader: `
- varying vec3 pos,N;uniform float night;
- float hash(vec2 v){return fract(sin(dot(v,vec2(17.13,91.7)))*39473.72);}
- void main(){
- vec3 n=normalize(N);float shade=.52+.46*abs(dot(n,normalize(vec3(.74,.44,.26))));
- float side=dot(pos.xz,vec2(-n.z,n.x));
- float block=hash(vec2(floor(dot(pos.xz,n.xz)*.5),floor(n.x*50.)));
- vec2 grid=vec2(side/3.1,pos.y/3.9);
- vec2 uv=fract(grid);
- float fade=1.-smoothstep(.22,1.4,max(fwidth(grid.x),fwidth(grid.y)));
- float glass=mix(.55,step(.1,uv.x)*step(.19,uv.y),fade);
- vec3 stone=mix(vec3(.43,.51,.58),vec3(.96,.85,.71),block);
- vec3 sky=mix(vec3(.14,.23,.33),vec3(.74,.84,.88),clamp(.26+pos.y*.002+.18*n.x+.12*sin(side*.075),0.,1.));
- float facing=abs(dot(n,normalize(cameraPosition-pos)));
- float glint=pow(1.-facing,3.);
- vec3 reflected=mix(vec3(.055,.19,.29),vec3(.52,.78,.93),clamp(.24+pos.y*.0012+.24*n.x+.15*cos(n.z*20.),0.,1.));
- reflected+=glint*vec3(.48,.4,.3)+vec3(.13,.09,.05)*smoothstep(90.,260.,pos.y);
- vec3 col=mix(stone,mix(reflected,sky,.17),glass)*shade;
- col*=.74+.26*smoothstep(0.,100.,pos.y);
- col+=vec3(.085)*step(.935,uv.y)*fade;
- if(abs(n.y)>.5)col=stone*.8;
- else {
- float lit=mix(.22,step(.64,hash(floor(grid)+block)),fade)*glass;
- col=mix(col,col*.14+lit*mix(vec3(.95,.54,.24),vec3(1.,.94,.69),block),night);
- col+=vec3(.22,.12,.05)*pow(abs(n.x),14.)*(1.-night);
- }
- if(abs(n.y)>.5)col*=1.-night*.82;
- gl_FragColor=vec4(mix(col,mix(mix(vec3(.76,.85,.91),vec3(1.,.83,.67),min(1.,night*3.)),vec3(.09,.14,.24),night),smoothstep(1200.,3550.,distance(cameraPosition,pos))),1.);
- }`,
-});
 let routes = [],
   traffic,
   markers = [];
-const elapsed = { value: 0 };
-const lake = new T.ShaderMaterial({
-  side: T.DoubleSide,
-  uniforms: { elapsed, night },
-  vertexShader: `varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 q; uniform float night;uniform float elapsed;
- void main(){vec3 V=normalize(cameraPosition-q);vec2 p=q.xz;
- float ripple=sin(p.x*.13+p.y*.15+elapsed*1.2)*sin(p.x*.033+p.y*.47+elapsed*.82)+.46*sin(p.x*.22-p.y*.23+elapsed*1.91);
- vec3 N=normalize(vec3(.065*ripple,1.,.075*sin(p.x*.38+p.y*.36+elapsed)));
- float f=pow(1.-max(dot(V,N),0.),2.1);
- float sun=pow(max(dot(V,reflect(normalize(vec3(.65,-.33,.78)),N)),0.),68.);
- vec3 color=mix(vec3(.035,.39,.49),vec3(.18,.74,.79),.45+ripple*.08);
- color=mix(color,vec3(.58,.85,.94),f*.73);
- color=mix(color,vec3(.015,.06,.15),night);
- color+=sun*vec3(1.,.79,.43)*(.7+night*.5);
- gl_FragColor=vec4(color,1.);}`,
-});
 function populate(data) {
   let a = [],
-    shadows = [];
+    attrs = [],
+    seed = 24;
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const paint = document.createElement("canvas");
+  const resolution = innerWidth < 740 ? 1024 : 2048;
+  paint.width = paint.height = resolution;
+  const ctx = paint.getContext("2d");
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, resolution, resolution);
+  ctx.translate(resolution / 2, resolution / 2);
+  ctx.scale(resolution / 4400, resolution / 4400);
+  ctx.lineJoin = "round";
+  const path = (pts) => {
+    ctx.beginPath();
+    ctx.moveTo(...pts[0]);
+    for (let j = 1; j < pts.length; j++) ctx.lineTo(...pts[j]);
+  };
+  for (let pts of data.park) {
+    path(pts);
+    ctx.fillStyle = "#00e600";
+    ctx.fill();
+  }
+  for (let pts of data.water) {
+    path(pts);
+    ctx.strokeStyle = "#008751";
+    ctx.lineWidth = 27;
+    ctx.stroke();
+    ctx.strokeStyle = "#001afa";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+  const seen = new Set();
   for (let [h, min, pts] of data.buildings) {
     if (h <= min || pts.length < 3) continue;
+    const [bx, bz] = pts[0],
+      d = Math.hypot(bx, bz);
+    if ((d > 4020 && h < 45) || d > 4800) continue;
+    const id = [h, min, pts.length, ...pts[0], ...pts[1]].join(",");
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (d < 2150 && min < 4) {
+      path(pts);
+      ctx.strokeStyle = "#521500";
+      ctx.lineWidth = 27;
+      ctx.stroke();
+      ctx.strokeStyle = "#ac0900";
+      ctx.lineWidth = 8;
+      ctx.stroke();
+    }
+    const start = a.length;
     tri(pts, h, a);
     for (let j = 1; j < pts.length; j++) {
       let [x, z] = pts[j - 1],
         [u, v] = pts[j];
       if (x === u && v === z) continue;
-      if (h > 14 && min < 2 && Math.hypot(x, z) < 2300) {
-        let dx = h * 0.66,
-          dz = h * 0.32;
-        shadows.push(
-          x,
-          0.12,
-          z,
-          u,
-          0.12,
-          v,
-          u + dx,
-          0.12,
-          v + dz,
-          x,
-          0.12,
-          z,
-          u + dx,
-          0.12,
-          v + dz,
-          x + dx,
-          0.12,
-          z + dz,
-        );
-      }
       a.push(x, min, z, x, h, z, u, h, v, x, min, z, u, h, v, u, min, v);
     }
+    const tint = rng();
+    for (let k = start; k < a.length; k += 3) attrs.push(tint, h);
   }
-  mesh(a, mat, true);
-  const shadowMat = new T.MeshBasicMaterial({
-    side: T.DoubleSide,
-    color: basic[1].color.clone().multiplyScalar(0.58),
-  });
-  mesh(shadows, shadowMat);
-  scene.userData.shadow = shadowMat;
-  for (let [name, i] of [
-    ["water", 2],
-    ["park", 4],
-  ]) {
-    let p = [];
-    for (let pts of data[name]) if (pts.length > 2) tri(pts, 0.3, p);
-    mesh(p, i === 2 ? lake : basic[i]);
+  towerMesh = mesh(a, mat, true);
+  towerMesh.geometry.setAttribute(
+    "building",
+    new T.Float32BufferAttribute(attrs, 2),
+  );
+  let water = [];
+  for (let pts of data.water) if (pts.length > 2) tri(pts, 0.3, water);
+  waterMesh = mesh(water, lake);
+  const trees = [];
+  // Abstracted aerial tree crowns by road verges. Static mesh totals one draw call.
+  const crown = new T.IcosahedronGeometry(1, 0).attributes.position;
+  function plant(x, z) {
+    const radius = 2.1 + rng() * 2.1;
+    const high = radius + 1.25 + rng() * 1.75;
+    for (let j = 0; j < crown.count; j++)
+      trees.push(
+        x + crown.getX(j) * radius,
+        high + crown.getY(j) * radius,
+        z + crown.getZ(j) * radius,
+      );
+    ctx.beginPath();
+    ctx.fillStyle = "#54a400";
+    ctx.arc(x, z, radius * 1.7, 0, Math.PI * 2);
+    ctx.fill();
   }
-  let road = [];
+  let road = [],
+    stripe = [];
   for (let [w, pts] of data.roads) {
+    if (w >= 7 && Math.hypot(...pts[0]) < 1850) {
+      path(pts);
+      ctx.lineWidth = w + 10;
+      ctx.strokeStyle = "#151679";
+      ctx.stroke();
+    }
+    let uvStart = 0;
     for (let i = 1; i < pts.length; i++) {
       let [x, z] = pts[i - 1],
         [u, v] = pts[i],
@@ -233,6 +179,35 @@ function populate(data) {
       if (!len) continue;
       let dx = (((v - z) * w) / len) * 0.5,
         dz = (((x - u) * w) / len) * 0.5;
+      if (
+        w >= 5 &&
+        w <= 10 &&
+        len > 11 &&
+        Math.hypot(x, z) < 1260 &&
+        rng() > 0.26
+      ) {
+        const sign = rng() < 0.5 ? -1 : 1;
+        for (let off = 7; off < len - 2; off += 10 + rng() * 4)
+          plant(
+            x + ((u - x) * off) / len + dx * sign * 1.88,
+            z + ((v - z) * off) / len + dz * sign * 1.88,
+          );
+      }
+      stripe.push(
+        -1,
+        uvStart,
+        1,
+        uvStart,
+        1,
+        uvStart + len,
+        -1,
+        uvStart,
+        1,
+        uvStart + len,
+        -1,
+        uvStart + len,
+      );
+      uvStart += len;
       road.push(
         x - dx,
         0.5,
@@ -257,7 +232,15 @@ function populate(data) {
         routes.push([x, z, u - x, v - z, len]);
     }
   }
-  mesh(road, basic[3]);
+  mesh(trees, foliage, true);
+  const streets = mesh(road, asphalt);
+  streets.geometry.setAttribute(
+    "stripe",
+    new T.Float32BufferAttribute(stripe, 2),
+  );
+  const atlas = new T.CanvasTexture(paint);
+  atlas.flipY = false;
+  ground.uniforms.atlas.value = atlas;
   const geo = new T.BufferGeometry();
   geo.setAttribute(
     "position",
@@ -265,11 +248,16 @@ function populate(data) {
   );
   traffic = new T.Points(
     geo,
-    new T.PointsMaterial({ color: 0xffdf94, size: 4 }),
+    new T.ShaderMaterial({
+      uniforms: { night },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `void main(){ vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(3200./-v.z,1.,11.);}`,
+      fragmentShader: `uniform float night;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.84,.58,(1.-smoothstep(.05,.5,d))*(.48+.52*night));}`,
+    }),
   );
   traffic.frustumCulled = false;
   scene.add(traffic);
-  $("loading").hidden = true;
 }
 function resize() {
   r.setSize(c.clientWidth, c.clientHeight, false);
@@ -278,23 +266,23 @@ function resize() {
 }
 window.onresize = resize;
 resize();
-const wide = () => innerWidth > 720;
+const wide = () => innerWidth > 740;
 function go(i, instant = false) {
   document
     .querySelectorAll(".homes article")
     .forEach((v, j) => (v.dataset.active = String(i === j)));
   selected = i;
   let [x, h, z] = points[i],
-    dist = wide() ? 1 : 1.23;
+    dist = wide() ? 1 : 1.09;
   let eye = new T.Vector3(
-      x + (i === 0 ? 1030 : 520) * dist,
-      h * 0.58 + 260,
-      z + (i === 0 ? 940 : 550) * dist,
+      x + (i === 0 ? 705 : 520) * dist,
+      i === 0 ? 565 : h * 0.45 + 203,
+      z + (i === 0 ? 1175 : 550) * dist,
     ),
-    aim = new T.Vector3(x, h * 0.38, z);
+    aim = new T.Vector3(x, h * 0.44, z);
   if (i === 0) {
-    aim.x += 145;
-    aim.z -= 85;
+    aim.x += wide() ? 54 : 10;
+    aim.z -= 65;
   }
   fly = {
     eye,
@@ -378,27 +366,30 @@ $("reset").onclick = () => {
   go(0);
 };
 go(0, true);
-const plane = new T.Group();
-scene.add(plane);
-for (const [w, h, d, x, y, z] of [
-  [32, 2, 2, 0, 0, 0],
-  [7, 0.65, 30, -2, 0, 0],
-  [4, 5, 0.6, -13, 2, 0],
-  [6, 0.6, 11, -12, 0, 0],
-]) {
-  let piece = new T.Mesh(
-    new T.BoxGeometry(w, h, d),
-    new T.MeshBasicMaterial({ color: 0xf2f2eb }),
-  );
-  piece.position.set(x, y, z);
-  plane.add(piece);
-}
+let onscreen = true,
+  changed = true,
+  firstFrame = true;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+new IntersectionObserver((entries) => {
+  onscreen = entries[0].isIntersecting;
+  if (onscreen) changed = true;
+  else if (tour) stop();
+}).observe(c);
+orbit.addEventListener("change", () => (changed = true));
+document.addEventListener("click", () => (changed = true));
+window.addEventListener("resize", () => (changed = true));
 let last = 0;
 function animate(t) {
   requestAnimationFrame(animate);
-  if (t - last < 30) return;
+  if (!onscreen || document.hidden) {
+    if (tour) stop();
+    return;
+  }
+  if (!changed && !tour && !fly && (reduced.matches || t - last < 75)) return;
+  if (t - last < 25) return;
+  const delta = Math.min(0.1, (t - last) * 0.001);
   last = t;
-  elapsed.value = t * 0.001;
+  elapsed.value = reduced.matches ? 0 : t * 0.001;
   if (tour) {
     let step = Math.floor((t - tour) / 6550);
     if (step >= 3) stop();
@@ -414,35 +405,62 @@ function animate(t) {
     orbit.target.lerpVectors(fly.t, fly.aim, k);
     if (k >= 1) fly = null;
   }
-  plane.position.set(-3000 + ((t * 0.048) % 5200), 610, -1330);
-  orbit.update();
+
+  orbit.update(delta);
   cam.updateMatrixWorld();
   if (traffic) {
     let p = traffic.geometry.attributes.position;
     routes.forEach(([x, z, u, v, len], i) => {
-      let k = ((t * 0.016) / len + i * 0.618) % 1;
+      let k = ((elapsed.value * 16) / len + i * 0.618) % 1;
       p.setXYZ(i, x + k * u, 2, z + k * v);
     });
     p.needsUpdate = true;
   }
-  markers.forEach((m, i) => {
+  const placed = [];
+  const order = [selected, ...[0, 1, 2].filter((i) => i !== selected)];
+  order.forEach((i) => {
+    const m = markers[i];
     let v = new T.Vector3(...points[i]);
-    v.y *= i ? 0.95 : 0.86;
+    v.y *= i === 2 ? 1.26 : i === 1 ? 0.995 : 0.85;
     v.project(cam);
     m.hidden =
       !show ||
       v.z > 1 ||
       Math.abs(v.x) > 0.94 ||
       Math.abs(v.y) > 0.96 ||
-      (!wide() && i !== selected);
-    m.style.left =
-      Math.max(
-        76,
-        Math.min(c.clientWidth - 76, ((v.x + 1) * c.clientWidth) / 2),
-      ) + "px";
-    m.style.top = Math.max(40, ((1 - v.y) * c.clientHeight) / 2) + "px";
+      (!wide() && i !== selected) ||
+      (!!i && wide() && i !== selected && v.x < -0.42 && v.y < 0.12);
+    if (m.hidden) return;
+    const width = c.clientWidth;
+    const x = Math.max(76, Math.min(width - 76, ((v.x + 1) * width) / 2));
+    const offset = i === 0 && x < width - 132 && x > 56;
+    m.classList.toggle("offset", offset);
+    const center = offset ? x + 78 : x;
+    let top = Math.max(43, ((1 - v.y) * c.clientHeight) / 2);
+    // Resolve screen-space overlaps without displacing the selected pin.
+    for (const [px, py] of placed) {
+      if (Math.abs(center - px) < 144 && Math.abs(top - py) < 43) top = py - 45;
+    }
+    if (
+      top < 34 ||
+      placed.some(
+        ([px, py]) => Math.abs(center - px) < 144 && Math.abs(top - py) < 39,
+      )
+    ) {
+      m.hidden = true;
+      return;
+    }
+    placed.push([center, top]);
+    m.style.left = x + "px";
+    m.style.top = top + "px";
   });
+  illuminate(r, scene, cam, towerMesh, waterMesh, changed);
+  changed = false;
   r.render(scene, cam);
+  if (firstFrame) {
+    $("loading").hidden = true;
+    firstFrame = false;
+  }
 }
 fetch("/dubai.json")
   .then((res) => res.json())
@@ -452,5 +470,9 @@ fetch("/dubai.json")
   })
   .catch((e) => {
     $("loading").textContent = "3D map unavailable. Property links below.";
+    document
+      .querySelectorAll("#times,.routes,#stage article,#stage+nav,[data-fly]")
+      .forEach((el) => (el.hidden = true));
+    c.style.height = "220px";
     console.error(e);
   });

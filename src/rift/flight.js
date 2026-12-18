@@ -16,17 +16,21 @@ const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(51, 1, 0.3, 5100);
 const generator = new T.PMREMGenerator(r);
 scene.environment = generator.fromScene(new RoomEnvironment(), 0.08).texture;
-scene.environmentIntensity = 0.38;
+scene.environmentIntensity = 0.29;
 generator.dispose();
 r.toneMapping = T.ACESFilmicToneMapping;
-r.toneMappingExposure = 1.14;
-scene.fog = new T.FogExp2(0x1a2637, 0.00146);
-const key = new T.DirectionalLight(0xffdab0, 4.5);
-key.position.set(8, 6, -7);
+r.toneMappingExposure = 1.01;
+scene.fog = new T.FogExp2(0x101b30, 0.00119);
+const key = new T.DirectionalLight(0xffcf94, 4.96);
+key.position.set(5, 4, -9);
 scene.add(key);
-const rim = new T.DirectionalLight(0x89bfff, 1.57);
+const rim = new T.DirectionalLight(0x8dbdff, 1.69);
 rim.position.set(-6, 4, 2);
 scene.add(rim);
+const earthshine = new T.HemisphereLight(0x719fdc,0xa3dae6,.29);
+const kick = new T.DirectionalLight(0x5cd9ff,1.43);
+kick.position.set(-3,-3,-5);
+scene.add(earthshine,kick);
 const { ship, thrust } = craft();
 scene.add(ship);
 const environment = makeOrbit(r),
@@ -58,7 +62,7 @@ function resize() {
   cameraZ = Math.max(25, 22 / cam.aspect);
   scene.background = environment(w, h);
   cam.updateProjectionMatrix();
-  r.render(scene, cam);
+  if(mode==="paused") r.render(scene, cam);
 }
 resize();
 let delay;
@@ -248,12 +252,14 @@ window.onblur = pause;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause();
 });
+const guide=$("gateGuide"), projection=new T.Vector3();
+if(matchMedia("(pointer: coarse)").matches) $("tip").textContent="Drag anywhere to steer · Hold Boost for speed";
 const keyDown = (a, b) => Number(keys.has(a) || keys.has(b));
 function frame(now) {
   requestAnimationFrame(frame);
-  if (mode === "paused") return;
+  if (document.hidden || mode === "paused") return;
   let delta = last ? (now - last) * 0.001 : 0;
-  if (delta < 0.03 && mode !== "flight" && last) return;
+  if (delta < (reduce ? .25 : .032) && mode !== "flight" && last) return;
   last = now;
   if (delta > 0.049 && mode === "flight") {
     if (++slow >= 12 && dpr > 0.65) {
@@ -263,7 +269,7 @@ function frame(now) {
     }
   } else slow = Math.max(0, slow - 1);
   const dt = Math.min(0.25, delta);
-  t += dt;
+  if(!reduce || mode==="flight") t += dt;
   if (mode === "flight") {
     input.x = keyDown("arrowright", "d") - keyDown("arrowleft", "a");
     input.y = keyDown("arrowup", "w") - keyDown("arrowdown", "s");
@@ -315,23 +321,37 @@ function frame(now) {
     u = reduce ? 0 : Math.sin(t * 0.38),
     bank = (1 - m) * clamp(-p.vx * 0.014, -0.54, 0.54) - m * 0.18;
   ship.position.set(p.x, p.y + 0.085 * u, 0);
-  ship.rotation.z += (bank - ship.rotation.z) * lerp * 1.44;
+  ship.rotation.z += (bank - ship.rotation.z) * (!t ? 1 : lerp * 1.44);
   ship.rotation.x = (1 - m) * p.vy * 0.007 - 0.035;
   ship.rotation.y = (1 - m) * -p.vx * 0.004 + m * (-0.14 + u * 0.045);
   thrust(live ? p.boost : 0.17, t);
   cam.position.set(
-    p.x + ((small ? 9 : 11) + u * 1.2) * m,
+    p.x + ((small ? 9 : 11) + u * 1.35) * m,
     p.y + 6.1 + m * 4.9,
     T.MathUtils.lerp(cameraZ, small ? Math.max(29, 18 / cam.aspect) : 16.5, m),
   );
   cam.fov = 51 + (reduce ? 0 : p.boost * 5) * (1 - m);
   cam.updateProjectionMatrix();
   cam.lookAt(
-    p.x - (small ? 1.05 : 8.25) * m,
-    p.y + 4.6 - (small ? cameraZ * 0.212 : 4.62) * m,
+    p.x - (small ? 1.05 : 9.2) * m,
+    p.y + 4.6 - (small ? cameraZ * 0.212 : 6.75) * m,
     -3,
   );
   world(p.d, t, p.x, p.y, p.boost);
+  // Project the next gate and its true radius into screen space. The guide
+  // stays above the aperture and fades as the pilot reaches the hoop.
+  if(live) {
+    cam.updateMatrixWorld();
+    const g=gates[p.next], meters=g.z-p.d;
+    projection.set(g.x,g.y,g.z*-1+p.d).project(cam);
+    const arc=8.7*h/((meters+cam.position.z)*Math.tan(cam.fov*Math.PI/360));
+    const px=clamp((projection.x*.5+.5)*w,58,w-58);
+    const py=clamp((.5-projection.y*.5)*h-arc,95,h-112);
+    guide.style.left=px+"px";guide.style.top=py+"px";
+    guide.style.opacity=clamp((meters-23)/37,0,1);
+    guide.classList.toggle('ready',Math.hypot(g.x-p.x,g.y-p.y)<=13.5);
+    guide.textContent="0"+(p.next+1)+"  /  "+Math.ceil(meters)+" m";
+  }
   r.render(scene, cam);
   if ($("launch").disabled) {
     $("launch").disabled = $("watch").disabled = false;

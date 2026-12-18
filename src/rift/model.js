@@ -15,6 +15,15 @@ export function batch(root) {
     const g = (
       obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone()
     ).applyMatrix4(obj.matrix);
+    // Instanced negative X scale flips triangle winding. Undo the reflection
+    // before batching so that both wing tops and their normals face outward.
+    if (obj.matrix.determinant() < 0) {
+      for (const a of Object.values(g.attributes))
+        for (let i=0; i<a.count; i+=3) for(let k=0;k<a.itemSize;k++){
+          const j=i*a.itemSize+k, f=j+a.itemSize;
+          [a.array[j],a.array[f]]=[a.array[f],a.array[j]];
+        }
+    }
     if (!buckets.has(obj.material)) buckets.set(obj.material, []);
     buckets.get(obj.material).push(g);
     root.remove(obj);
@@ -94,7 +103,35 @@ function panelMap() {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 }
-const texture = panelMap();
+export const texture = panelMap();
+// Matte ceramic tiles carry independent baked wear on grazing angles.
+function finishMap() {
+ const canvas = document.createElement("canvas");
+ canvas.width=canvas.height=512;
+ const c=canvas.getContext("2d"),brush=seed(211);
+ c.fillStyle="#a8a8a8";c.fillRect(0,0,512,512);
+ for(let j=0;j<11000;j++){
+   c.fillStyle=brush()>.53?"#33333368":"#ffffff72";
+   c.fillRect(512*brush(),512*brush(),1+brush()*1.3,1+21*brush());
+ }
+ for(let j=0;j<8;j++){
+   c.fillStyle="#fff9"; c.fillRect(64*j,0,2,512);
+   c.fillStyle="#0001"; c.fillRect(64*j+3,0,3,512);
+ }
+ const map = new T.CanvasTexture(canvas);
+ map.wrapS=map.wrapT=T.RepeatWrapping;
+ return map;
+}
+const finish=finishMap();
+function stencil(){
+ const c=document.createElement("canvas"); c.width=512;c.height=128;
+ const g=c.getContext("2d");
+ g.fillStyle="#c9d2cf";g.font="900 italic 114px Arial";
+ g.fillText("IR – 07",20,106,451);
+ g.fillStyle="#ff6324";g.fillRect(2,4,6,110);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace; map.anisotropy=4;
+ return new T.MeshStandardMaterial({map,alphaTest:.4,roughness:.67});
+}
 export function glowMap() {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
@@ -140,16 +177,24 @@ export function craft() {
     steel = paint(0x929fa5, 0.83, 0.29),
     coal = paint(0x070d14, 0.38, 0.37),
     oxide = paint(0xe35619, 0.4, 0.36),
-    glass = paint(0x244457, 0.85, 0.13);
+    glass = paint(0x164976, 0.78, 0.11);
   for (let m of [shell, armor, steel]) {
     m.map = texture;
     m.bumpMap = texture;
-    m.bumpScale = 0.028;
+    m.bumpScale = 0.063;
+    m.roughnessMap=finish;
+    m.roughness=0.56;
   }
   const edge = lit(0x8df5ff),
     hot = lit(0xf0ffff),
     amber = lit(0xff8a32);
-  const flames = [];
+  const flames = [], decal=stencil();
+  // Engine furniture is recessed between the removable cowl panels.
+  const nickel=paint(0x8d7462,.76,.38);
+  nickel.roughnessMap=finish;
+  const pulse=lit(0x7fdcff);
+  const marker=lit(0xff4521);
+  
   // A faceted pressure body with a forward cabin and a high dorsal keel.
   function loft(m, segments, n = 10) {
     const pts = [],
@@ -243,14 +288,26 @@ export function craft() {
     }
     wing(joint, 0.27, 0.11, 1);
     wing(shell, 0.08, 0.18, 0.978);
+    // Wingtip control surfaces, paired hinge rows, recessed radiator louvers.
+    for(let i=0;i<3;i++){
+      const x=3.43+i*.72;
+      box(armor,s*x,.227-x*.075,2.56+(x-3.43)*.22,.697,.049,.54,0,-s*.219,-s*.075,.018);
+      for(let j=0;j<4;j++)box(joint,s*x,.265-x*.075,2.37+(x-3.43)*.22+.122*j,.5,.04,.048,0,-s*.219,-s*.075);
+    }
+    for(let j=0;j<8;j++) {
+     const x=3.06+j*.15;
+     box(joint,s*x,.25-.075*x,.64+j*.141,.066,.064,.22,0,s*.817,-s*.07);
+    }
+    // A single continuous leading edge instead of bright, exposed box ends.
+    box(nickel,s*4.39,-.07,.99,.166,.15,5.4,0,s*.82,-s*.082,.042);
     box(
       armor,
-      3.82 * s,
-      -0.175,
-      1.07,
+      4.14 * s,
+      -0.118,
+      0.955,
       0.49,
       0.16,
-      5.09,
+      5.42,
       0,
       s * 0.822,
       -s * 0.07,
@@ -260,10 +317,10 @@ export function craft() {
       oxide,
       4.72 * s,
       -0.16,
-      2.23,
+      2.30,
       0.86,
       0.093,
-      2.32,
+      1.66,
       0,
       s * 0.2,
       -s * 0.08,
@@ -301,6 +358,26 @@ export function craft() {
     // Twin axial engines, segmented vector nozzles and heat sinks.
     const x = s * 2.04;
     pipe(joint, x, 0.08, 0.62, 0.86, 5.3, 0.91);
+    for(let i=0;i<4;i++) {
+      const z=-1.49+i*.61;
+      box(i===2?armor:shell,x,.96,z,.86,.18,.58,-.043,0,0,.059);
+      for(let edge of [-1,1]){
+        const offset=x+edge*.573;
+        box(i===3 ? oxide : armor,offset,.833,z,.34,.2,.575,0,0,-edge*.704,.034);
+        box(nickel,x+edge*.415,1.001,z,.055,.075,.51,0,0,-edge*.33);
+        box(coal,x+edge*.261,1.058,z+.173,.041,.018,.064);
+      }
+    }
+    for(let j=0;j<6;j++)box(joint,x,1.073,.15+j*.15,.57,.022,.069);
+    for(let j=0;j<3;j++){
+      const h=2.2+.25*j;
+      torus(nickel,x,.08,h,.911,.055,24);
+    }
+    for (let j=0;j<12;j++) {
+      const a=tau*j/12;
+      box(j%3===0?oxide:armor,x+.943*Math.cos(a),.08+.943*Math.sin(a),2.57,.085,.271,.89,.0,0,a,.035);
+      box(pulse,x+.934*Math.cos(a),.08+.934*Math.sin(a),3.273,.055,.074,.21,0,0,a);
+    }
     pipe(shell, x, 0.08, -1.23, 0.66, 1.95, 0.94, 12);
     pipe(armor, x, 0.08, -2.34, 0.61, 0.32, 0.68);
     pipe(steel, x, 0.08, 0.93, 0.96, 2.3, 0.97, 16);
@@ -338,7 +415,11 @@ export function craft() {
     pipe(coal, x, 0.08, 3.524, 0.82, 0.095);
     torus(steel, x, 0.08, 3.56, 0.78, 0.064, 36);
     torus(edge, x, 0.08, 3.602, 0.616, 0.046, 36);
-    pipe(hot, x, 0.08, 3.6, 0.43, 0.09);
+    pipe(hot, x, 0.08, 3.6, 0.37, 0.09);
+    for(let j=0;j<24;j++){
+      const a=tau*j/24;
+      box(hot,x+.534*Math.cos(a),.08+.534*Math.sin(a),3.64,.08,.051,.108,0,0,a);
+    }
     torus(edge, x, 0.08, 3.644, 0.435, 0.074);
     for (let j = 0; j < 8; j++) {
       const a = (tau * j) / 8;
@@ -355,19 +436,26 @@ export function craft() {
         a,
       );
     }
-    flames.push(glow(ship, x, 0.08, 3.76, 4.15, 0x46bcff, 0.84));
-    glow(ship, x, 0.08, 3.86, 2.2, 0x95fbff, 0.95);
-    const glare = glow(ship, x, 0.08, 3.84, 1, 0x549dff, 0.42);
-    glare.scale.set(9, 0.18, 1);
+    flames.push(glow(ship, x, 0.08, 3.76, 4.15, 0x439dff, 0.67));
+    glow(ship, x, 0.08, 3.86, 1.7, 0x95fbff, 0.85);
+    const glare = glow(ship, x, 0.08, 3.84, 1, 0x448cff, 0.55);
+    glare.scale.set(11, 0.213, 1);
     const plume = add(
-      new T.CylinderGeometry(0.034, 0.39, 2.6, 20, 1, true),
+      new T.CylinderGeometry(0.12, 0.39, 2.6, 20, 1, true),
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: T.DoubleSide,
         blending: T.AdditiveBlending,
         vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-        fragmentShader: `varying vec2 v;void main(){gl_FragColor=vec4(.08,.56,1.,.72*pow(1.-v.y,2.));}`,
+        uniforms:{phase:{value:0.}},
+        fragmentShader: `varying vec2 v;uniform float phase;
+        void main(){
+          float shock=.63+.37*cos(v.y*33.-phase*.16);
+          float plume=(1.-v.y)*(.82+.18*sin(v.y*43.-phase+sin(v.x*50.265)));
+          gl_FragColor=vec4(mix(vec3(.023,.25,1.),vec3(.41,1.,1.),shock*plume),
+            (.41+.38*shock)*plume);
+        }`,
       }),
       x,
       0.08,
@@ -392,6 +480,13 @@ export function craft() {
       -s * 0.39,
     );
     box(oxide, s * 3.21 - 0.08, 2.25, 2.58, 0.22, 0.19, 0.76, 0, 0, -s * 0.4);
+    // Navigation lights and a registration stencil bonded to each tail.
+    for(let j=0;j<3;j++){
+     box(j===2?oxide:joint,s*(3.20-.072*j)-.08,2.04-j*.157,2.52-j*.08,.224,.059,.72,0,0,-s*.4);
+    }
+    const em=add(new T.PlaneGeometry(.95,.237),decal,2.55*s+(s===1?.417:-.59),1.515,2.043);
+    em.rotation.set(0,-Math.PI/2,0);
+    em.rotateX(-s*.39);
     box(amber, s * 3.25 - 0.08, 2.39, 2.88, 0.22, 0.08, 0.22);
     box(joint, s * 1.12, 0.54, 0.52, 0.39, 0.32, 3.42, 0, 0, 0, 0.08);
     box(shell, s * 0.78, 0.41, 2.42, 0.53, 0.47, 1.44, 0.28, 0, 0, 0.08);
@@ -411,6 +506,12 @@ export function craft() {
   pipe(joint, 0, 0.07, 3.61, 0.485, 0.59, 0.36, 8);
   pipe(amber, 0, 0.07, 3.92, 0.235, 0.06, 0.25, 8);
   glow(ship, 0, 0.07, 4, 1.25, 0xff480e, 0.65);
+  for(let side of [-1,1]){
+    // Twin conductive braided runs follow the aft taper.
+    const wire=new T.CatmullRomCurve3([new T.Vector3(side*.84,.983,-.88),new T.Vector3(side*1.16,1.056,-.41),new T.Vector3(side*1.21,.941,1.58),new T.Vector3(side*.992,.605,2.41)]);
+    add(new T.TubeGeometry(wire,15,.062,6,false),nickel);
+    for(let i=0;i<6;i++) box(i===0 ? marker:steel,side*1.19,1.083-i*.031,.16+i*.29,.17,.06,.064);
+  }
   batch(ship);
   flames.filter((x) => x.isMesh).forEach((o) => ship.add(o));
   return {
@@ -420,7 +521,8 @@ export function craft() {
         if (o.isSprite)
           o.scale.setScalar(3.6 + 1.6 * u + 0.18 * Math.sin(t * 43));
         else {
-          o.scale.y = 0.64 + u * 1.68;
+          o.material.uniforms.phase.value = t*16;
+          o.scale.y = .99 + u * 2.06;
           o.position.z = 3.68 + 1.3 * o.scale.y;
         }
       });

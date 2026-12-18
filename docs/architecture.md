@@ -2,6 +2,8 @@
 
 ## Interactive rendering
 
+[Explore the WebGL implementation, source map and browser checks for Downtown Dubai and Rift Run.](webgl.md)
+
 Rift Run separates the fixed-step integrator in `src/rift/engine.js` from procedural geometry, sound, camera and HUD. A controller supplies a target or steering vector. The same course and collision model serve the guided, keyboard and touch modes. The fixed 120 Hz test loop makes outcomes reproducible across display refresh rates.
 
 Connector Studio turns constrained inputs into a geometric model, checks layout constraints and exports parameters, a drawing or an OpenSCAD file. The Python checker independently verifies dimensions. Electrical and manufacturing review remain separate.

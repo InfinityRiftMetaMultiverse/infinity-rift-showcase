@@ -3,7 +3,32 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Downtown Dubai · Infinity Rift</title>
+  /><title>Downtown Dubai · Rental Atlas by Infinity Rift</title
+  ><meta
+    property="og:image"
+    content="https://portfolio.infinityrift.com/work/dubai.jpg"
+  /><meta
+    property="og:image:secure_url"
+    content="https://portfolio.infinityrift.com/work/dubai.jpg"
+  /><meta property="og:image:type" content="image/jpeg" /><meta
+    property="og:image:width"
+    content="1200"
+  /><meta property="og:image:height" content="630" /><meta
+    property="og:image:alt"
+    content="Downtown Dubai | Explore rentals in 3D"
+  /><meta name="twitter:card" content="summary_large_image" /><meta
+    name="twitter:image"
+    content="https://portfolio.infinityrift.com/work/dubai.jpg"
+  /><meta
+    name="description"
+    content="Compare annual rents at three Downtown Dubai towers in an interactive 3D map with direct links to the original Property Finder listings."
+  /><meta property="og:title" content="Rental Atlas · Downtown Dubai" /><meta
+    property="og:description"
+    content="Fly between three Downtown Dubai rental listings. Compare layouts, rents and price per square foot."
+  /><meta name="theme-color" content="#10151d" /><link
+    rel="icon"
+    href="/imark.png"
+  />
   <style>
     * {
       box-sizing: border-box;
@@ -327,6 +352,139 @@
         pointer-events: auto;
       }
     }
+    body {
+      background: radial-gradient(88% 500px at 65% -180px, #263340, #0c121a);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.17em;
+      color: #f6dfb3;
+    }
+    .brand i {
+      font: italic 17px Georgia;
+      letter-spacing: 0;
+      color: #fff8ec;
+    }
+    .brand svg {
+      display: block;
+    }
+    nav:first-child {
+      border-bottom: 1px solid #ffffff1c;
+      padding: 13px 0;
+    }
+    header {
+      margin: 20px 0 6px;
+    }
+    button,
+    a {
+      transition:
+        color 0.2s,
+        background-color 0.2s;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    #stage {
+      background: #202934;
+      box-shadow: 0 15px 36px #05091155;
+    }
+    #stage article {
+      background: #0d141dee;
+      box-shadow: 0 20px 32px #07101933;
+    }
+    #stage article small {
+      letter-spacing: 0.1em;
+      font-size: 10px;
+      color: #ead6b4;
+    }
+    #times {
+      border-radius: 27px;
+      background: #ffffff0c;
+      padding: 3px;
+      gap: 0;
+      border: 1px solid #ffffff21;
+    }
+    #times button {
+      border: none;
+    }
+    #times button:not(:hover):not([aria-pressed="true"]) {
+      background: transparent;
+    }
+    .pin.offset {
+      transform: translate(34px, -52%);
+    }
+    .pin.offset:after {
+      top: 50%;
+      width: 34px;
+      height: 1px;
+      left: -34px;
+    }
+    .pin.offset:before {
+      content: "";
+      position: absolute;
+      left: -37px;
+      top: calc(50% - 3px);
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px #10151d55;
+    }
+    .pin {
+      pointer-events: auto;
+    }
+    #loading {
+      top: 28%;
+      left: 5%;
+      right: 5%;
+      text-align: center;
+    }
+    #stage:not(:has(#loading[hidden])) article {
+      display: none;
+    }
+    #stage canvas:active {
+      cursor: grabbing;
+    }
+    @media (max-width: 740px) {
+      header {
+        margin: 14px 0;
+      }
+      #times button {
+        min-height: 35px;
+      }
+      .brand {
+        gap: 5px;
+        font-size: 10px;
+      }
+      .brand i {
+        font-size: 15px;
+      }
+      .brand svg {
+        width: 24px;
+      }
+      #stage article {
+        padding: 14px;
+      }
+      .pin.offset {
+        transform: translate(23px, -52%);
+      }
+      .pin.offset:before {
+        left: -26px;
+      }
+      .pin.offset:after {
+        width: 23px;
+        left: -23px;
+      }
+      #stage {
+        border-radius: 17px;
+      }
+    }
     [hidden] {
       display: none !important;
     }
@@ -334,21 +492,39 @@
   <main>
     <nav>
       <a href="/">← Infinity Rift</a
-      ><small>UAE &nbsp; / &nbsp; RENTAL ATLAS</small>
+      ><small
+        ><span class="brand"
+          ><svg
+            aria-hidden="true"
+            width="34"
+            height="29"
+            viewBox="0 0 34 29"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+          >
+            <path
+              d="M1 25h32M4 22V12l6-3v13m4 0V6l5-4v20m4 0V9l6 4v9M16.5 4V0"
+            /></svg
+          >RENTAL ATLAS <i>Dubai</i></span
+        ></small
+      >
     </nav>
     <header>
       <h1>Downtown Dubai</h1>
-      <div id="times">
+      <div id="times" role="group" aria-label="Time of day">
         <button>Day</button><button>Sunset</button><button>Night</button>
       </div>
     </header>
     <div class="routes">
-      <div id="options"></div>
+      <div id="options" role="group" aria-label="Locate a property"></div>
       <button id="tour">Fly through</button>
     </div>
     <div id="stage">
       <canvas id="city" aria-label="Downtown Dubai 3D map"></canvas>
-      <div id="loading">Loading the skyline · WebGL 2 required</div>
+      <div id="loading" role="status">
+        Loading the skyline · WebGL 2 required
+      </div>
       <article aria-live="polite">
         <small>PROPERTY FINDER &nbsp; / &nbsp; ASKING RENT</small>
         <h2 id="name"></h2>
@@ -427,8 +603,9 @@
       Rental listings reviewed December 17, 2026. Check the original ads for
       current prices and availability. Pins identify building areas. The map
       uses OpenStreetMap geometry with estimated heights where needed. Facades,
-      lighting and moving traffic are illustrative. No unit view is implied.
-      Infinity Rift is independent of Property Finder and the buildings shown.
+      lighting, landscaping and moving traffic are illustrative. No unit view is
+      implied. Infinity Rift is independent of Property Finder and the buildings
+      shown.
     </p>
     <footer>
       <span
