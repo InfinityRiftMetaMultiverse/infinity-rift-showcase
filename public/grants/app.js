@@ -21,7 +21,8 @@ const link = (id) =>
   "https://www.grants.gov/search-results-detail/" + encodeURIComponent(id);
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gf-" + key)) || [];
+    const value = JSON.parse(localStorage.getItem("gf-" + key));
+    return Array.isArray(value) ? value : [];
   } catch {
     return [];
   }
@@ -29,9 +30,9 @@ function read(key) {
 function write(key, val) {
   try {
     localStorage.setItem("gf-" + key, JSON.stringify(val));
+    return true;
   } catch {
-    source.textContent =
-      "Storage is unavailable. Your shortlist will last until you close this page.";
+    return false;
   }
 }
 let saved = read("shortlist"),
@@ -42,6 +43,47 @@ let saved = read("shortlist"),
   page = 1,
   book = false,
   committed = "";
+// Keep shortlist durability separate from search provenance and recent searches.
+let pendingSave = false;
+const storageNote = document.createElement("div"),
+  storageText = document.createElement("span"),
+  retrySave = document.createElement("button");
+storageNote.setAttribute("role", "status");
+storageNote.className = "note";
+storageNote.hidden = true;
+retrySave.type = "button";
+retrySave.className = "gold";
+retrySave.textContent = "Retry save";
+retrySave.onclick = () => {
+  persistShortlist();
+  if (!pendingSave)
+    (dialog.open ? $(".actions .save") : heading).focus({
+      preventScroll: true,
+    });
+};
+storageNote.append(storageText, " ", retrySave);
+source.after(storageNote);
+function storageStatus() {
+  if (book)
+    source.textContent =
+      (saved.length && !pendingSave ? "Saved on this device · " : "") +
+      "Check the official notice for changes.";
+  storageNote.hidden = !pendingSave;
+  if (dialog.open && storageNote.parentNode !== $(".actions"))
+    $(".actions").append(storageNote);
+  if (!dialog.open && storageNote.parentNode !== source.parentNode)
+    source.after(storageNote);
+  if (!pendingSave) return;
+  storageText.textContent =
+    "Your shortlist changes are only on this page. " +
+    (saved.length
+      ? "Export a CSV from Shortlist before reloading."
+      : "Reloading may bring back removed grants.");
+}
+function persistShortlist() {
+  pendingSave = !write("shortlist", saved);
+  storageStatus();
+}
 const bookmark = (on) =>
   '<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 2H14V16L8 12L2 16Z" stroke="currentColor" stroke-width="1.6" fill="' +
   (on ? "currentColor" : "none") +
@@ -66,7 +108,7 @@ function saveButton(x) {
     on +
     '" aria-label="' +
     (on ? "Remove " : "Save ") +
-    escape(x.number) +
+    noticeText(x.number) +
     '">' +
     bookmark(on) +
     "</button>"
@@ -85,11 +127,11 @@ function render() {
         '<article><div class="icon" aria-hidden="true">' +
         escape((x.agencyCode || "US").split("-").pop().slice(0, 5)) +
         '</div><div><div class="agency">' +
-        escape(x.agency || x.agencyCode) +
+        noticeText(x.agency || x.agencyCode) +
         '</div><button class="title" data-index="' +
         i +
         '">' +
-        escape(x.title) +
+        noticeText(x.title) +
         '</button><div class="meta"><span class="deadline ' +
         (days < 15 ? "urgent" : "") +
         '">' +
@@ -101,7 +143,7 @@ function render() {
                 : "Listed close ") + due
           : "Check deadline") +
         "</span><span>" +
-        escape(x.number) +
+        noticeText(x.number) +
         "</span><span>Posted " +
         date(x.openDate) +
         "</span></div></div>" +
@@ -124,31 +166,54 @@ function render() {
         : "") +
       "</div>";
 }
+// Decode notice text once. Never interpret an upstream value as an HTML fragment.
+const entities = {
+  amp: "&",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  gt: ">",
+  lt: "<",
+  ndash: "–",
+  mdash: "—",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  hellip: "…",
+  bull: "•",
+};
 function decode(s) {
-  return String(s || "").replace(
-    /&(?:amp|quot|apos|nbsp|gt|lt|#39|#x27);/g,
-    (x) =>
-      ({
-        "&amp;": "&",
-        "&quot;": '"',
-        "&apos;": "'",
-        "&nbsp;": " ",
-        "&lt;": "<",
-        "&gt;": ">",
-        "&#39;": "'",
-        "&#x27;": "'",
-      })[x],
-  );
+  return String(s ?? "")
+    .replace(
+      /&([a-zA-Z]{2,24}|#\d{1,8}|#[xX][\da-fA-F]{1,6});/g,
+      (raw, key) => {
+        if (key[0] !== "#")
+          return Object.hasOwn(entities, key) ? entities[key] : raw;
+        const code =
+          key[1].toLowerCase() === "x"
+            ? parseInt(key.slice(2), 16)
+            : Number(key.slice(1));
+        return code >= 32 &&
+          code <= 0x10ffff &&
+          (code < 0xd800 || code > 0xdfff)
+          ? String.fromCodePoint(code)
+          : raw;
+      },
+    )
+    .replace(/[\u200b\ufeff]/g, "")
+    .replace(/\u00a0/g, " ");
 }
+const noticeText = (x) => escape(decode(x));
 async function details(x) {
   active = x;
   $("#detail").innerHTML =
     '<div class="agency">' +
-    escape(x.number) +
+    noticeText(x.number) +
     '</div><h2 id="program">' +
-    escape(x.title) +
+    noticeText(x.title) +
     "</h2><p>" +
-    escape(x.agency) +
+    noticeText(x.agency) +
     " · " +
     (date(x.closeDate)
       ? "Listed close " + date(x.closeDate)
@@ -160,6 +225,7 @@ async function details(x) {
     "</div>";
   dialog.showModal();
   dialog.scrollTop = 0;
+  storageStatus();
   try {
     const r = await fetch("api/search?id=" + encodeURIComponent(x.id));
     if (!r.ok) throw Error();
@@ -178,13 +244,13 @@ async function details(x) {
       (d.cost === true ? "Yes" : d.cost === false ? "No" : "See notice") +
       "</b></span></div>" +
       (d.notes
-        ? "<h3>Deadline notes</h3><p>" + escape(decode(d.notes)) + "</p>"
+        ? "<h3>Deadline notes</h3><p>" + noticeText(d.notes) + "</p>"
         : "") +
       "<h3>Program summary</h3><p>" +
-      escape(decode(d.summary || "See the full federal notice.")) +
-      (d.summary.length >= 3500 ? "…" : "") +
+      noticeText(d.summary || "See the full federal notice.") +
+      (d.summary?.length >= 3500 ? "…" : "") +
       "</p><h3>Applicant types</h3><p>" +
-      escape(d.applicants.join(" · ") || "Check the full notice") +
+      noticeText((d.applicants || []).join(" · ") || "Check the full notice") +
       "</p><p>Review the official notice for restrictions and updates before applying.</p>";
   } catch {
     if (x === active)
@@ -206,11 +272,14 @@ function saveState() {
   u.search = book ? "saved=1" : committed;
   history.replaceState(null, "", u);
 }
-async function search(pg = 1, scroll = false) {
-  const ticket = ++seq;
+async function search(pg = 1, scroll = false, query = params(pg)) {
+  const ticket = ++seq,
+    term = query.get("q"),
+    strict = query.get("titles") === "1";
+  query.set("page", pg);
   page = pg;
   book = false;
-  committed = params(page).toString();
+  committed = query.toString();
   saveState();
   $("#finder").hidden = $(".tools").hidden = false;
   $("#csv").hidden = true;
@@ -238,28 +307,31 @@ async function search(pg = 1, scroll = false) {
     try {
       const snap = await (await fetch("snapshot.json")).json();
       backup = true;
+      const today = new Date().setHours(0, 0, 0, 0);
       let a = snap.rows.filter(
         (x) =>
-          (x.school || !district.checked) &&
-          (!Date.parse(x.closeDate) ||
-            Date.parse(x.closeDate) >= new Date().setHours(0, 0, 0, 0)),
+          (x.school || query.get("school") !== "1") &&
+          (!Date.parse(x.closeDate) || Date.parse(x.closeDate) >= today),
       );
-      const term = q.value.trim().toLowerCase();
-      if (titles.checked && term)
-        a = a.filter((x) => x.title.toLowerCase().includes(term));
-      else if (term && term !== "education")
+      const needle = term.toLowerCase().replace(/^"|"$/g, "");
+      if (strict && needle)
+        a = a.filter((x) => decode(x.title).toLowerCase().includes(needle));
+      else if (needle && needle !== "education")
         a = a.filter((x) =>
-          [x.title, x.agency, x.number].join(" ").toLowerCase().includes(term),
+          decode([x.title, x.agency, x.number].join(" "))
+            .toLowerCase()
+            .includes(needle),
         );
-      if (sort.value === "due")
+      if (query.get("sort") === "due")
         a.sort(
           (a, b) =>
             (Date.parse(a.closeDate) || Infinity) -
             (Date.parse(b.closeDate) || Infinity),
         );
+      if (pg > Math.ceil(a.length / 10)) pg = 1;
       data = {
         count: a.length,
-        rows: a.slice((page - 1) * 10, page * 10),
+        rows: a.slice((pg - 1) * 10, pg * 10),
         asOf: snap.asOf,
       };
     } catch {
@@ -272,6 +344,17 @@ async function search(pg = 1, scroll = false) {
     }
   }
   if (ticket !== seq) return;
+  // Saved links can outlive their last page as notices close. Retry at most once.
+  const pages = Math.ceil(data.count / 10);
+  if (!backup && pg > 1 && pg > pages && pages > 0)
+    return search(1, false, query);
+  if (!pages) pg = 1;
+  if (page !== pg) {
+    page = pg;
+    query.set("page", page);
+    committed = query.toString();
+    saveState();
+  }
   rows = data.rows;
   render();
   heading.textContent =
@@ -292,8 +375,8 @@ async function search(pg = 1, scroll = false) {
     : '<span class="live">Grants.gov</span> &nbsp;·&nbsp; Checked ' +
       escape(stamp) +
       " &nbsp;·&nbsp; Select a title for details";
-  if (!backup && q.value.trim()) {
-    if (titles.checked && !rows.length) {
+  if (!backup && term) {
+    if (strict && !rows.length) {
       const empty = list.querySelector(".empty");
       empty.querySelector("h3").textContent = "No matching titles";
       empty.querySelector("p").textContent =
@@ -308,7 +391,7 @@ async function search(pg = 1, scroll = false) {
     }
     const note = document.createElement("span");
     note.className = "scope";
-    note.textContent = titles.checked
+    note.textContent = strict
       ? data.scanned < data.available
         ? "Title filter applied to the first " +
           data.scanned +
@@ -319,7 +402,6 @@ async function search(pg = 1, scroll = false) {
       : "Results can match the description as well as the title. Check the notice for eligibility.";
     source.append(note);
   }
-  const pages = Math.ceil(data.count / 10);
   if (page > 1 || pages > 1)
     pager.innerHTML =
       (page > 1
@@ -333,7 +415,6 @@ async function search(pg = 1, scroll = false) {
       (pages > page
         ? '<button data-page="' + (page + 1) + '">Next →</button>'
         : "");
-  const term = q.value.trim();
   if (term && !backup && data.count) {
     recent = [term, ...recent.filter((x) => x !== term)].slice(0, 5);
     write("searches", recent);
@@ -348,8 +429,7 @@ function shortlist() {
   $("#discover").setAttribute("aria-pressed", "false");
   heading.textContent = "Your shortlist";
   pager.innerHTML = "";
-  source.textContent =
-    "Saved on this device · Check the official notice for changes.";
+  storageStatus();
   rows = saved;
   render();
   if (recent.length)
@@ -372,7 +452,7 @@ document.addEventListener("click", (e) => {
     if (!x) return;
     const on = saved.some((y) => y.id === a.id);
     saved = on ? saved.filter((y) => y.id !== a.id) : [x, ...saved];
-    write("shortlist", saved);
+    persistShortlist();
     if (book) rows = saved;
     render();
     if (dialog.open) {
@@ -413,6 +493,7 @@ $("#discover").onclick = () => search(page);
 $(".close").onclick = () => dialog.close();
 dialog.onclose = () => {
   active = null;
+  storageStatus();
 };
 dialog.onclick = (e) => {
   if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
@@ -421,7 +502,7 @@ dialog.onclick = (e) => {
 $("#csv").onclick = () => {
   const cell = (x) =>
     '"' +
-    String(x || "")
+    decode(x)
       .replace(/^\s*[=+\-@]/, (m) => "'" + m)
       .replace(/"/g, '""') +
     '"';

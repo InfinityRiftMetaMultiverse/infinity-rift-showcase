@@ -19,19 +19,16 @@ A collection of browser builds by Ethan Paulson and Infinity Rift LLC. This publ
 
 ## Run locally
 
-Use Node.js 20 or later and Python 3. The first line downloads dependencies. The second runs deterministic tests without calling live services.
+Use Node.js 20 or later and Python 3. Install dependencies, run the offline tests and extract the attributed map before starting the local server.
 
 ```sh
 npm ci
 npm test
+python3 -c "import zipfile; zipfile.ZipFile('public/residence.zip').extract('public/dubai.json')"
 npm start
 ```
 
-Open [the local gallery](http://127.0.0.1:8091). The static server binds to loopback. To run the Dubai map locally, download the attributed dataset before starting.
-
-```sh
-curl -fL https://portfolio.infinityrift.com/dubai.json -o public/dubai.json
-```
+Open [the local gallery](http://127.0.0.1:8091). The static server binds to loopback. To preview Dubai separately, unpack [the standalone archive](public/residence.zip) and follow its README. It includes a compiled renderer and a map snapshot.
 
 The local GrantForge view uses a labelled education snapshot when the live function is absent. The public website connects to Grants.gov. Full searches may match descriptions. The optional phrase filter checks titles in the first 100 notices in the chosen order and states the number scanned. Try a search for Upward Bound and open the official notice. Labor Hand links to its narrated walkthrough on the portfolio. The browser game and separate uncompiled Unreal Engine source are distinct builds.
 

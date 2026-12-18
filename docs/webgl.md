@@ -1,11 +1,11 @@
 # Inside the two WebGL builds
 
-Use Node.js 20 or later, Python 3 and a browser with WebGL 2. Run these commands from the repository root. Only the Dubai viewer needs the external map download.
+Use Node.js 20 or later, Python 3 and a browser with WebGL 2. Run these commands from the repository root. The Python command extracts the map snapshot from the included source archive.
 
 ```sh
 npm ci
 npm test
-curl -fL https://portfolio.infinityrift.com/dubai.json -o public/dubai.json
+python3 -c "import zipfile; zipfile.ZipFile('public/residence.zip').extract('public/dubai.json')"
 npm start
 ```
 
@@ -17,7 +17,7 @@ The local server binds to 127.0.0.1. The build uses [esbuild entry points](../bu
 
 ![The Downtown Dubai scene at sunset with the lake and Burj Khalifa](city.jpg)
 
-Start at Burj Khalifa and switch between **Day**, **Sunset** and **Night**. Drag to orbit over the lake. Select **Address Downtown** and compare its asking rent with the first property. **Fly through** connects the three viewpoints. Direct interaction takes control back from the tour.
+Start at Burj Khalifa and switch between **Day**, **Sunset** and **Night**. Drag to orbit over the lake. Select **Address Downtown** and compare its asking rent with the first property. **Fly through** connects the three viewpoints. Press **Stop flight** during a flight, then choose another tower. Orbiting, scrolling away or switching tabs also stops a running tour.
 
 | Module | Responsibility |
 | --- | --- |
@@ -56,4 +56,4 @@ Scored personal bests use local browser storage when available. Sound is opt-in.
 1. Run `node src/flight.test.mjs` to check the idle, guided, touch, keyboard and boost paths. Idle flight should expend all shields. Each controller in the remaining simulations should clear all eight gates.
 2. Test a desktop and portrait phone viewport. Launch a manual flight, pause, restart and resume. Finish a guided lap and verify that its score remains unranked.
 3. In Dubai, check the annual rent and original link after each tower selection. Toggle pins, reset the camera and change lighting. Check the water during an orbit.
-4. Test the map fallback by opening the local viewer before downloading the data file. Verify all three original property links remain reachable from the comparison section.
+4. Test the map fallback by opening the local viewer before extracting the map file. Verify all three original property links remain reachable from the comparison section.

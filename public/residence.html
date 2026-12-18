@@ -4,7 +4,19 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Downtown Dubai · Rental Atlas by Infinity Rift</title
-  ><meta
+  ><link
+    rel="canonical"
+    href="https://portfolio.infinityrift.com/residence.html"
+  /><meta property="og:type" content="website" /><meta
+    property="og:site_name"
+    content="Infinity Rift"
+  /><meta
+    property="og:url"
+    content="https://portfolio.infinityrift.com/residence.html"
+  /><meta property="og:title" content="Rental Atlas · Downtown Dubai" /><meta
+    property="og:description"
+    content="Fly between three Downtown Dubai rental listings. Compare layouts, rents and price per square foot."
+  /><meta
     property="og:image"
     content="https://portfolio.infinityrift.com/brand/cards/dubai.jpg"
   /><meta
@@ -20,11 +32,11 @@
     name="twitter:image"
     content="https://portfolio.infinityrift.com/brand/cards/dubai.jpg"
   /><meta
+    name="twitter:image:alt"
+    content="Downtown Dubai | Explore rentals in 3D"
+  /><meta
     name="description"
     content="Compare annual rents at three Downtown Dubai towers in an interactive 3D map with direct links to the original Property Finder listings."
-  /><meta property="og:title" content="Rental Atlas · Downtown Dubai" /><meta
-    property="og:description"
-    content="Fly between three Downtown Dubai rental listings. Compare layouts, rents and price per square foot."
   /><meta name="theme-color" content="#10151d" /><link
     rel="icon"
     href="/imark.png"
@@ -488,7 +500,78 @@
     [hidden] {
       display: none !important;
     }
+    html[data-map] #atlas-fallback,
+    html:not([data-map])
+      :is(#times, .routes, #stage, #stage + nav, .homes [data-fly]) {
+      display: none;
+    }
+    #atlas-fallback {
+      border-radius: 22px;
+      margin: 18px 0 24px;
+      min-height: clamp(240px, 34vw, 430px);
+      padding: clamp(20px, 4vw, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      background:
+        linear-gradient(90deg, #0a111cef 5%, #0a111cc7 40%, #0a111c30 100%),
+        url(/city.jpg) center 47% / cover #1a2634;
+    }
+    #atlas-fallback p {
+      margin: 4px 0 18px;
+      max-width: 45ch;
+      color: #eff2f6;
+    }
+    #atlas-fallback div {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #atlas-fallback a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    #atlas-fallback .jump {
+      padding: 10px 16px;
+      background: #f6dfb3;
+      color: #211d17;
+      border-radius: 24px;
+      font-weight: 600;
+    }
+    #compare .ad {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: #c4cbd3;
+      margin-top: 8px;
+    }
+    #compare .note {
+      margin: 0 0 20px;
+      color: #c7cfdb;
+    }
+    a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+    footer > a {
+      font-size: 14px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    @media (max-width: 740px) {
+      #atlas-fallback {
+        background-image: linear-gradient(#0a111c99, #0a111cf2), url(/city.jpg);
+      }
+    }
   </style>
+  <script>
+    if ("noModule" in document.createElement("script"))
+      document.documentElement.setAttribute("data-map", "");
+  </script>
   <main>
     <nav>
       <a href="/">← Infinity Rift</a
@@ -520,6 +603,17 @@
       <div id="options" role="group" aria-label="Locate a property"></div>
       <button id="tour">Fly through</button>
     </div>
+    <section id="atlas-fallback" aria-labelledby="atlas-preview">
+      <h2 id="atlas-preview">Downtown at a glance</h2>
+      <p role="status">
+        <span id="reason">The 3D map needs JavaScript and WebGL 2.</span> You
+        can still compare all three homes and open the original ads.
+      </p>
+      <div>
+        <a class="jump" href="#compare">Compare rents ↓</a
+        ><a href="/residence.html">Retry 3D view</a>
+      </div>
+    </section>
     <div id="stage">
       <canvas id="city" aria-label="Downtown Dubai 3D map"></canvas>
       <div id="loading" role="status">
@@ -548,6 +642,11 @@
         <h2>Compare the three homes</h2>
         <small>Annual asking rents · Monthly equivalents rounded</small>
       </div>
+      <p class="note">
+        These asking rents reflect the December 17, 2026 snapshot. If an ad has
+        expired or won’t open, use the Property Finder ad number below to
+        identify the listing when checking with an agent.
+      </p>
       <div class="homes">
         <article>
           <small>Unfurnished</small>
@@ -562,8 +661,9 @@
             href="https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-downtown-dubai-burj-khalifa-187327945.html"
             target="_blank"
             rel="noopener"
+            aria-label="Open the Burj Khalifa listing on Property Finder"
             >Listing ↗</a
-          >
+          ><small class="ad">Property Finder · Ad 187327945</small>
         </article>
         <article>
           <small>Furnished</small>
@@ -578,8 +678,9 @@
             href="https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-downtown-dubai-burj-lake-hotel-the-address-downtown-187787239.html"
             target="_blank"
             rel="noopener"
+            aria-label="Open the Address Downtown listing on Property Finder"
             >Listing ↗</a
-          >
+          ><small class="ad">Property Finder · Ad 187787239</small>
         </article>
         <article>
           <small>Furnished</small>
@@ -594,18 +695,18 @@
             href="https://www.propertyfinder.ae/en/plp/rent/apartment-for-rent-dubai-downtown-dubai-the-address-dubai-mall-186890856.html"
             target="_blank"
             rel="noopener"
+            aria-label="Open the Address Dubai Mall listing on Property Finder"
             >Listing ↗</a
-          >
+          ><small class="ad">Property Finder · Ad 186890856</small>
         </article>
       </div>
     </section>
     <p>
-      Rental listings reviewed December 17, 2026. Check the original ads for
-      current prices and availability. Pins identify building areas. The map
-      uses OpenStreetMap geometry with estimated heights where needed. Facades,
-      lighting, landscaping and moving traffic are illustrative. No unit view is
-      implied. Infinity Rift is independent of Property Finder and the buildings
-      shown.
+      Confirm current prices and availability with the listing agent. Pins
+      identify building areas. The map uses OpenStreetMap geometry with
+      estimated heights where needed. Facades, lighting, landscaping and moving
+      traffic are illustrative. No unit view is implied. Infinity Rift is
+      independent of Property Finder and the buildings shown.
     </p>
     <footer>
       <span
@@ -616,17 +717,17 @@
         · <a href="https://openfreemap.org/">OpenFreeMap</a> ·
         <a href="https://openmaptiles.org/">OpenMapTiles</a> ·
         <a href="/dubai.json">Map data (ODbL)</a></span
-      ><a href="/residence.zip">Download project source ↓</a>
+      ><a href="https://portfolio.infinityrift.com/guide/">Portfolio guide ↗</a
+      ><a href="https://portfolio.infinityrift.com/residence.zip"
+        >Download project source ↓</a
+      >
     </footer>
   </main>
   <script type="module">
     import("/city.js").catch(() => {
-      document.getElementById("loading").innerHTML =
-        '<a href="#compare">3D unavailable · Compare listings ↓</a>';
-      document
-        .querySelectorAll("#times,.routes,#stage article,#stage+nav")
-        .forEach((el) => (el.hidden = true));
-      document.querySelector("canvas").style.height = "220px";
+      document.getElementById("reason").textContent =
+        "The 3D view couldn’t start. Try a browser with WebGL 2 enabled.";
+      document.documentElement.removeAttribute("data-map");
     });
   </script>
 </html>

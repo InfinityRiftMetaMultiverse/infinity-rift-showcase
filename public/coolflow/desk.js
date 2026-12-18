@@ -117,7 +117,11 @@ function render() {
     '<div class="bubble ' + cls + '"><b>' + who + "</b>" + text + "</div>";
   $("#activity").innerHTML =
     bubble(j.name, j.text) +
-    bubble(j.state ? "ARIA AI" : "ARIA AI · Suggested reply", j.reply, "aria") +
+    bubble(
+      j.state ? "CoolFlow" : "CoolFlow · Suggested reply",
+      j.reply,
+      "aria",
+    ) +
     (j.state ? bubble(j.name, j.answer) : "");
   const action = (label, id = "next") =>
     '<button data-action="' + id + '">' + label + "</button>";

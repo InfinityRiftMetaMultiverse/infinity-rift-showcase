@@ -309,6 +309,7 @@ function go(i, instant = false) {
 }
 function stop() {
   tour = 0;
+  fly = null;
   $("tour").textContent = "Fly through";
   orbit.autoRotate = false;
 }
@@ -336,10 +337,7 @@ document.querySelectorAll("[data-fly]").forEach((b) => {
     });
   };
 });
-orbit.addEventListener("start", () => {
-  fly = null;
-  stop();
-});
+orbit.addEventListener("start", stop);
 locations.forEach((l, i) => {
   let b = document.createElement("button");
   b.textContent = l;
@@ -367,6 +365,7 @@ $("reset").onclick = () => {
 };
 go(0, true);
 let onscreen = true,
+  failed = false,
   changed = true,
   firstFrame = true;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -377,9 +376,13 @@ new IntersectionObserver((entries) => {
 }).observe(c);
 orbit.addEventListener("change", () => (changed = true));
 document.addEventListener("click", () => (changed = true));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && tour) stop();
+});
 window.addEventListener("resize", () => (changed = true));
 let last = 0;
 function animate(t) {
+  if (failed) return;
   requestAnimationFrame(animate);
   if (!onscreen || document.hidden) {
     if (tour) stop();
@@ -462,17 +465,23 @@ function animate(t) {
     firstFrame = false;
   }
 }
+function unavailable(reason) {
+  failed = true;
+  stop();
+  $("reason").textContent = reason;
+  document.documentElement.removeAttribute("data-map");
+}
+c.addEventListener("webglcontextlost", () => {
+  unavailable("The 3D view lost its graphics connection.");
+});
 fetch("/dubai.json")
-  .then((res) => res.json())
+  .then((res) => {
+    if (!res.ok) throw new Error("Map request failed");
+    return res.json();
+  })
   .then((data) => {
+    if (failed) return;
     populate(data);
     requestAnimationFrame(animate);
   })
-  .catch((e) => {
-    $("loading").textContent = "3D map unavailable. Property links below.";
-    document
-      .querySelectorAll("#times,.routes,#stage article,#stage+nav,[data-fly]")
-      .forEach((el) => (el.hidden = true));
-    c.style.height = "220px";
-    console.error(e);
-  });
+  .catch(() => unavailable("The 3D map data could not load."));
